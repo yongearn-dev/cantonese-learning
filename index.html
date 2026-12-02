@@ -468,12 +468,10 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans TC','Noto San
 .pj-zi{font-size:64px;line-height:1.2;margin:2px 0}
 .pj-note{font-size:12px;color:var(--pj-mute);margin-top:6px}
 .pj-row{display:flex;gap:8px;margin-top:14px}
-.pj .pj-btn{flex:1;border:0;border-radius:12px;padding:15px 8px;font-size:17px;font-weight:700;letter-spacing:.06em;background:var(--pj-accent);color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.18);transition:filter .15s,transform .1s}
-.pj .pj-btn:hover{filter:brightness(1.08)}
-.pj .pj-btn:active{transform:translateY(1px);box-shadow:none}
+.pj-btn{flex:1;border:0;border-radius:12px;padding:14px 8px;font-size:16px;font-weight:600;background:var(--pj-ink);color:var(--pj-card)}
 .pj-btn.ok{background:var(--pj-ok);color:#fff}
 .pj-btn.no{background:var(--pj-ton);color:#fff}
-.pj-btn.snd{flex:0 0 auto;box-shadow:none;background:transparent;color:var(--pj-ink);border:1.5px solid var(--pj-ink);padding:9px 18px;margin-top:6px;font-size:15px}
+.pj-btn.snd{flex:0 0 auto;background:transparent;color:var(--pj-ink);border:1.5px solid var(--pj-ink);padding:9px 18px;margin-top:6px;font-size:15px}
 .pj-stats{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;font-size:13px;color:var(--pj-mute);flex-wrap:wrap}
 .pj-stats button{border:1.5px solid var(--pj-line);background:transparent;border-radius:999px;padding:3px 12px;font-size:12px;color:var(--pj-mute)}
 .pj-foot{margin-top:10px;font-size:12px;color:var(--pj-mute);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -682,7 +680,7 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans TC','Noto San
   #navCards{grid-template-columns:repeat(4,1fr)}
 }
 </style>
-<link rel="stylesheet" href="css/quiz.css?v=20261120">
+<link rel="stylesheet" href="css/quiz.css?v=20261202">
 <link rel="stylesheet" href="css/rearrange.css?v=20261124">
 <style>/* ══ 粵拼表（由 jyutping.html 併入，重新排版）══ */
 #jc-root{max-width:540px;margin:0 auto;padding-bottom:20px}
@@ -753,7 +751,7 @@ html.hide-th .thx{display:none!important}
 #gl-tog .ck{font-style:normal}
 #togJyut,#togThai{display:none!important}
 .nav-sub{display:none}
-#qz-root .qz-intro rt[data-j],#qz2-root .qz-intro rt[data-j],#qz3-root .qz-intro rt[data-j],#qz4-root .qz-intro rt[data-j],#qz5-root .qz-intro rt[data-j]{font:700 10px var(--f-jy);color:var(--accent,#0E6B57);letter-spacing:0;line-height:1.15}
+#qz-root .qz-intro rt[data-j],#qz2-root .qz-intro rt[data-j],#qz3-root .qz-intro rt[data-j],#qz4-root .qz-intro rt[data-j],#qz5-root .qz-intro rt[data-j],#qz6-root .qz-intro rt[data-j]{font:700 10px var(--f-jy);color:var(--accent,#0E6B57);letter-spacing:0;line-height:1.15}
 
 </style>
 </head>
@@ -970,12 +968,13 @@ html.hide-th .thx{display:none!important}
 
   <!-- GAME -->
   <div class="page" id="page-quiz">
-    <div id="qz-hub"><button data-exam="1" class="on">📝 測驗（一）<small>第1–7課 · cak1 jim6 jat1</small></button><button data-exam="2">📝 測驗（二）A卷<small>第8–14課 · cak1 jim6 ji6</small></button><button data-exam="3">📝 測驗（二）B卷<small>第8–14課 · cak1 jim6 ji6</small></button><button data-exam="4">📝 測驗（三）A卷<small>第15–19課 · cak1 jim6 saam1</small></button><button data-exam="5">📝 測驗（三）B卷<small>第15–19課 · cak1 jim6 saam1</small></button></div>
+    <div id="qz-hub"><button data-exam="1" class="on">📝 測驗（一）<small>第1–7課 · cak1 jim6 jat1</small></button><button data-exam="2">📝 測驗（二）A卷<small>第8–14課 · cak1 jim6 ji6</small></button><button data-exam="3">📝 測驗（二）B卷<small>第8–14課 · cak1 jim6 ji6</small></button><button data-exam="4">📝 測驗（三）A卷<small>第15–19課 · cak1 jim6 saam1</small></button><button data-exam="5">📝 測驗（三）B卷<small>第15–19課 · cak1 jim6 saam1</small></button><button data-exam="6">📝 測驗（四）<small>第20–27課 · cak1 jim6 sei3</small></button></div>
     <div id="qz-root"></div>
     <div id="qz2-root" style="display:none"></div>
     <div id="qz3-root" style="display:none"></div>
     <div id="qz4-root" style="display:none"></div>
     <div id="qz5-root" style="display:none"></div>
+    <div id="qz6-root" style="display:none"></div>
   </div>
 
   <div class="page" id="page-game">
@@ -1017,10 +1016,10 @@ html.hide-th .thx{display:none!important}
 </div><!-- /app -->
 
 <script src="js/app.js?v=20261124"></script>
-<script src="js/jyutping-practice.js?v=20261130"></script>
+<script src="js/jyutping-practice.js?v=20261119"></script>
 <script src="js/vocab-read-aloud.js?v=20261119"></script>
 <script src="js/soundalike.js?v=20261119"></script>
-<script src="js/quiz-hub.js?v=20261119"></script>
+<script src="js/quiz-hub.js?v=20261202"></script>
 <script src="js/quiz-attempts.js?v=20261120"></script>
 <script src="js/data/quiz-l1-7.data.js?v=20261119"></script>
 <script src="js/quiz-l1-7.js?v=20261119"></script>
@@ -1032,6 +1031,8 @@ html.hide-th .thx{display:none!important}
 <script src="js/quiz-l15-19.js?v=20261120"></script>
 <script src="js/data/quiz-l15-19b.data.js?v=20261120"></script>
 <script src="js/quiz-l15-19b.js?v=20261120"></script>
+<script src="js/data/quiz-l20-27.data.js?v=20261202"></script>
+<script src="js/quiz-l20-27.js?v=20261202"></script>
 <script src="js/time.js?v=20261119"></script>
 <script src="js/direction.js?v=20261119"></script>
 <script src="js/antonym.js?v=20261119"></script>
@@ -1043,6 +1044,6 @@ html.hide-th .thx{display:none!important}
 <script>window.BD_IMGS = {"outer": "img/body-outer.webp?v=20261119", "back": "img/body-back.webp?v=20261119", "skeleton": "img/body-skeleton.webp?v=20261119", "organs": "img/body-organs.webp?v=20261119"};</script>
 <script id="bd-module" src="js/body.js?v=20261119"></script>
 <script id="ft-module" src="js/family.js?v=20261119"></script>
-<script id="jy-engine" src="js/jy-engine.js?v=20261124"></script>
+<script id="jy-engine" src="js/jy-engine.js?v=20261202"></script>
 </body>
 </html>
