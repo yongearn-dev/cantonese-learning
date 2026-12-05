@@ -455,99 +455,6 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans TC','Noto San
 .vr-btn.ghost{background:transparent;color:var(--accent,#0E6B57);border:1.5px solid var(--accent,#0E6B57)}
 .vr-legend{font-size:11px;color:var(--text-sub,#777);margin-top:8px;display:flex;gap:10px;flex-wrap:wrap}
 
-/* ══════════ 音近卡牌 ══════════ */
-#sa-root .banner{background:var(--gold-l);border:1px solid var(--gold);border-radius:10px;padding:9px 12px;font-size:13px;margin-bottom:12px;display:none}
-#sa-root .sa-hero{text-align:center;padding:14px 4px 8px}
-#sa-root .sa-hero .big{font-family:var(--serif);font-weight:900;font-size:34px;color:var(--jade-d);letter-spacing:2px}
-#sa-root .sa-hero .big em{font-style:normal;color:var(--verm)}
-#sa-root .sa-hero p{color:var(--mute);font-size:14px;margin:6px 0 0}
-#sa-root .menu{display:grid;gap:12px;margin-top:16px}
-#sa-root .mbtn{display:flex;align-items:center;gap:14px;text-align:left;background:var(--card);border:2px solid var(--jade);border-radius:16px;padding:14px 16px;cursor:pointer;font-family:var(--sans);color:var(--ink);box-shadow:0 3px 0 var(--jade-d);transition:transform .08s}
-#sa-root .mbtn:active{transform:translateY(3px);box-shadow:0 0 0 var(--jade-d)}
-#sa-root .mbtn .ic{font-size:30px;width:46px;text-align:center}
-#sa-root .mbtn b{display:block;font-family:var(--serif);font-size:18px}
-#sa-root .mbtn span{font-size:13px;color:var(--mute)}
-#sa-root .demo{margin-top:22px;text-align:center;background:var(--card);border:1px dashed var(--gold);border-radius:14px;padding:14px}
-#sa-root .demo .row{display:flex;justify-content:center;align-items:center;gap:14px}
-#sa-root .demo .vs{color:var(--verm);font-weight:700}
-#sa-root .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-#sa-root .chip{border:1.5px solid var(--jade);background:var(--card);color:var(--jade-d);border-radius:999px;padding:6px 14px;font-size:14px;cursor:pointer;font-family:var(--sans)}
-#sa-root .chip.on{background:var(--jade);color:#fff}
-#sa-root .twin{background:var(--card);border-radius:16px;padding:12px;margin-bottom:14px;border:1px solid #e4dcc5;box-shadow:0 2px 6px rgba(0,0,0,.05)}
-#sa-root .twin .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-#sa-root .badge{font-size:12px;font-weight:700;color:#fff;background:var(--verm);border-radius:6px;padding:2px 8px}
-#sa-root .badge.t1{background:var(--jade)}
-#sa-root .badge.t2{background:var(--gold);color:#3b3000}
-#sa-root .badge.t3{background:var(--verm)}
-#sa-root .badge.t4{background:#6b5b95}
-#sa-root .badge.t5{background:#2f6f9f}
-#sa-root .twin .pair{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:8px}
-#sa-root .word{border:2px solid var(--jade);border-radius:14px;background:#fff;padding:10px 6px;text-align:center;cursor:pointer;font-family:var(--sans);color:var(--ink);transition:transform .1s}
-#sa-root .word:active{transform:scale(.96);background:var(--jade-l)}
-#sa-root .word .jp{display:block;font-size:14px;color:var(--verm);font-weight:700;letter-spacing:.5px;min-height:20px}
-#sa-root .word .zh{display:block;font-family:var(--serif);font-weight:900;font-size:34px;line-height:1.25;margin:2px 0}
-#sa-root .word .th{display:block;font-family:var(--thai);font-size:14px;color:var(--mute)}
-#sa-root .word.speaking{background:var(--gold-l);border-color:var(--gold)}
-#sa-root .twin .vs{align-self:center;color:var(--verm);font-weight:900;font-family:var(--serif)}
-#sa-root .tip{margin:10px 2px 0;font-size:13.5px;color:#4a463b;line-height:1.55}
-#sa-root .prog{height:10px;background:#e4dcc5;border-radius:6px;overflow:hidden;margin-bottom:6px}
-#sa-root .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--jade),var(--gold));transition:width .35s}
-#sa-root .stat{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin-bottom:14px}
-#sa-root .play{display:flex;justify-content:center;margin:10px 0 18px}
-#sa-root .playbtn{width:96px;height:96px;border-radius:50%;border:0;background:var(--verm);color:#fff;font-size:42px;cursor:pointer;box-shadow:0 5px 0 #8f2119;transition:transform .08s}
-#sa-root .playbtn:active{transform:translateY(4px);box-shadow:0 1px 0 #8f2119}
-#sa-root .q{text-align:center;font-family:var(--serif);font-weight:900;font-size:18px;color:var(--jade-d);margin-bottom:6px}
-#sa-root .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-#sa-root .opt{border:2.5px solid var(--jade);border-radius:16px;background:#fff;padding:16px 6px;text-align:center;cursor:pointer;font-family:var(--sans);color:var(--ink)}
-#sa-root .opt .zh{display:block;font-family:var(--serif);font-weight:900;font-size:38px;line-height:1.2}
-#sa-root .opt .th{display:block;font-family:var(--thai);font-size:14px;color:var(--mute);margin-top:4px}
-#sa-root .opt .jp{display:block;font-size:17px;color:var(--verm);font-weight:700;letter-spacing:.5px;margin-bottom:2px}
-#sa-root .opt.show .jp{display:block}
-#sa-root .opt.right{background:var(--jade-l);border-color:var(--jade)}
-#sa-root .opt.wrong{background:var(--verm-l);border-color:var(--verm);animation:saShake .3s}
-#sa-root .opt:disabled{cursor:default}
-@keyframes saShake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-#sa-root .sa-fb{min-height:54px;margin:14px 0 8px;text-align:center;font-size:15px;line-height:1.5}
-#sa-root .main-btn{display:block;width:100%;border:0;background:var(--jade);color:#fff;font-family:var(--serif);font-weight:900;font-size:18px;padding:13px;border-radius:14px;cursor:pointer;box-shadow:0 4px 0 var(--jade-d)}
-#sa-root .main-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--jade-d)}
-#sa-root .main-btn.alt{background:var(--card);color:var(--jade-d);border:2px solid var(--jade);box-shadow:none;margin-top:10px}
-#sa-root .result{text-align:center;padding:20px 8px}
-#sa-root .result .score{font-family:var(--serif);font-weight:900;font-size:64px;color:var(--verm)}
-#sa-root .result .stars{font-size:34px;letter-spacing:6px;margin:6px 0 12px}
-#sa-root .result p{color:var(--mute)}
-#sa-root .mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-#sa-root .mcard{perspective:700px;aspect-ratio:3/4;border:0;background:none;padding:0;cursor:pointer}
-#sa-root .mcard .inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .4s}
-#sa-root .mcard.flip .inner{transform:rotateY(180deg)}
-#sa-root .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px}
-#sa-root .back{background:var(--jade);color:#fff;border:3px solid var(--gold);font-family:var(--serif);font-weight:900;font-size:34px;background-image:radial-gradient(circle at 50% 50%,rgba(255,255,255,.12) 0 38%,transparent 40%)}
-#sa-root .front{transform:rotateY(180deg);background:#fff;border:3px solid var(--verm)}
-#sa-root .front.thai{border-color:var(--gold)}
-#sa-root .front .jp{font-size:clamp(14px,4vw,18px);color:var(--verm);font-weight:700;line-height:1.25;text-align:center}
-#sa-root .front .zh{font-family:var(--serif);font-weight:900;font-size:30px;line-height:1.2}
-#sa-root .front .zh.sm{font-size:24px}
-#sa-root .front .th{font-family:var(--thai);font-size:clamp(17px,5vw,22px);font-weight:600;text-align:center;line-height:1.35}
-#sa-root .mcard.done .front{background:var(--jade-l);border-color:var(--jade)}
-#sa-root .mcard.done{animation:saPop .4s}
-@keyframes saPop{50%{transform:scale(1.08)}}
-#sa-root{--jade:#1f7a64;--jade-d:#14513f;--jade-l:#e3f1ec;--verm:#c8372d;--verm-l:#fbe9e6;--gold:#c9a227;--gold-l:#faf1d2;--paper:#f7f2e6;--card:#fffdf7;--ink:#2b2a26;--mute:#7a7567;
-  --serif:'Noto Serif TC','Songti TC',serif;--sans:'Noto Sans TC','PingFang HK',system-ui,sans-serif;--thai:'Noto Sans Thai','Sarabun',sans-serif;
-  max-width:860px;margin:0 auto;color:var(--ink);font-family:var(--sans)}
-#sa-root,#sa-root *{-webkit-tap-highlight-color:transparent}
-#sa-root .sa-bar{display:flex;align-items:center;gap:10px;margin-bottom:14px}
-#sa-root .sa-title{font-family:var(--serif);font-size:20px;margin:0;flex:1;font-weight:900;letter-spacing:1px;color:var(--jade-d)}
-#sa-root .sa-seal{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;background:var(--verm);color:#fff;font-family:var(--serif);font-weight:900;border-radius:6px;transform:rotate(-6deg);font-size:19px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
-#sa-root .sa-back,#sa-root .sa-slow{background:var(--jade-l);color:var(--jade-d);border:1.5px solid var(--jade);border-radius:10px;padding:6px 12px;font-size:14px;cursor:pointer;font-family:var(--sans)}
-#sa-root .sa-back:active,#sa-root .sa-slow:active{background:var(--jade);color:#fff}
-#sa-root #sa-view{max-width:640px;margin:0 auto}
-#sa-root #sa-view.sa-wide{max-width:none}
-#sa-root .banner{margin-top:0}
-#sa-cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
-@media (min-width:1100px){
-  #sa-root .sa-list{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
-  #sa-root .sa-list .twin{margin-bottom:0}
-}
-
 /* ══════════════ RESPONSIVE ══════════════ */
 /* 平板／細視窗：置中「卡片」，闊啲，內容分多欄 */
 @media (min-width:720px){
@@ -621,8 +528,9 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans TC','Noto San
   #navCards{grid-template-columns:repeat(4,1fr)}
 }
 </style>
-<link rel="stylesheet" href="css/quiz.css?v=20261120">
+<link rel="stylesheet" href="css/quiz.css?v=20261205">
 <link rel="stylesheet" href="css/sentence-game.css?v=20261205">
+<link rel="stylesheet" href="css/soundalike.css?v=20261205">
 <style>/* ══ 粵拼表（由 jyutping.html 併入，重新排版）══ */
 #jc-root{max-width:540px;margin:0 auto;padding-bottom:20px}
 #jc-root .jc-title{background:var(--surface2,#E7E6D6);border-radius:12px;padding:10px 14px;text-align:center;font-weight:800;font-size:16px;margin-bottom:14px;font-family:'Noto Sans TC','Noto Sans Thai',sans-serif}
@@ -692,7 +600,7 @@ html.hide-th .thx{display:none!important}
 #gl-tog .ck{font-style:normal}
 #togJyut,#togThai{display:none!important}
 .nav-sub{display:none}
-#qz-root .qz-intro rt[data-j],#qz2-root .qz-intro rt[data-j],#qz3-root .qz-intro rt[data-j],#qz4-root .qz-intro rt[data-j],#qz5-root .qz-intro rt[data-j]{font:700 10px var(--f-jy);color:var(--accent,#0E6B57);letter-spacing:0;line-height:1.15}
+#qz-root .qz-intro rt[data-j],#qz2-root .qz-intro rt[data-j],#qz3-root .qz-intro rt[data-j],#qz4-root .qz-intro rt[data-j],#qz5-root .qz-intro rt[data-j],#qz6-root .qz-intro rt[data-j]{font:700 10px var(--f-jy);color:var(--accent,#0E6B57);letter-spacing:0;line-height:1.15}
 
 </style>
 </head>
@@ -908,12 +816,13 @@ html.hide-th .thx{display:none!important}
 
   <!-- GAME -->
   <div class="page" id="page-quiz">
-    <div id="qz-hub"><button data-exam="1" class="on">📝 測驗（一）<small>第1–7課 · cak1 jim6 jat1</small></button><button data-exam="2">📝 測驗（二）A卷<small>第8–14課 · cak1 jim6 ji6</small></button><button data-exam="3">📝 測驗（二）B卷<small>第8–14課 · cak1 jim6 ji6</small></button><button data-exam="4">📝 測驗（三）A卷<small>第15–19課 · cak1 jim6 saam1</small></button><button data-exam="5">📝 測驗（三）B卷<small>第15–19課 · cak1 jim6 saam1</small></button></div>
+    <div id="qz-hub"><button data-exam="1" class="on">📝 測驗（一）<small>第1–7課 · cak1 jim6 jat1</small></button><button data-exam="2">📝 測驗（二）A卷<small>第8–14課 · cak1 jim6 ji6</small></button><button data-exam="3">📝 測驗（二）B卷<small>第8–14課 · cak1 jim6 ji6</small></button><button data-exam="4">📝 測驗（三）A卷<small>第15–19課 · cak1 jim6 saam1</small></button><button data-exam="5">📝 測驗（三）B卷<small>第15–19課 · cak1 jim6 saam1</small></button><button data-exam="6">📝 測驗（四）<small>第20–27課 · cak1 jim6 sei3</small></button></div>
     <div id="qz-root"></div>
     <div id="qz2-root" style="display:none"></div>
     <div id="qz3-root" style="display:none"></div>
     <div id="qz4-root" style="display:none"></div>
     <div id="qz5-root" style="display:none"></div>
+    <div id="qz6-root" style="display:none"></div>
   </div>
 
   <div class="page" id="page-game">
@@ -954,33 +863,36 @@ html.hide-th .thx{display:none!important}
 </div><!-- /content -->
 </div><!-- /app -->
 
+<script src="js/speech.js?v=20261205"></script>
 <script src="js/app.js?v=20261205"></script>
-<script src="js/jyutping-practice.js?v=20261119"></script>
-<script src="js/vocab-read-aloud.js?v=20261119"></script>
-<script src="js/soundalike.js?v=20261119"></script>
-<script src="js/quiz-hub.js?v=20261119"></script>
-<script src="js/quiz-attempts.js?v=20261120"></script>
-<script src="js/data/quiz-l1-7.data.js?v=20261119"></script>
-<script src="js/quiz-l1-7.js?v=20261119"></script>
-<script src="js/data/quiz-l8-14a.data.js?v=20261119"></script>
-<script src="js/quiz-l8-14a.js?v=20261119"></script>
-<script src="js/data/quiz-l8-14b.data.js?v=20261119"></script>
-<script src="js/quiz-l8-14b.js?v=20261119"></script>
-<script src="js/data/quiz-l15-19.data.js?v=20261120"></script>
-<script src="js/quiz-l15-19.js?v=20261120"></script>
-<script src="js/data/quiz-l15-19b.data.js?v=20261120"></script>
-<script src="js/quiz-l15-19b.js?v=20261120"></script>
-<script src="js/time.js?v=20261119"></script>
-<script src="js/direction.js?v=20261119"></script>
-<script src="js/antonym.js?v=20261119"></script>
-<script src="js/classifier.js?v=20261119"></script>
-<script src="js/hobby.js?v=20261119"></script>
-<script src="js/tones.js?v=20261119"></script>
-<script src="js/score-bridge.js?v=20261119"></script>
+<script src="js/jyutping-practice.js?v=20261205"></script>
+<script src="js/vocab-read-aloud.js?v=20261205"></script>
+<script src="js/soundalike.js?v=20261205"></script>
+<script src="js/quiz-hub.js?v=20261205"></script>
+<script src="js/quiz-attempts.js?v=20261205"></script>
+<script src="js/data/quiz-l1-7.data.js?v=20261205"></script>
+<script src="js/quiz-l1-7.js?v=20261205"></script>
+<script src="js/data/quiz-l8-14a.data.js?v=20261205"></script>
+<script src="js/quiz-l8-14a.js?v=20261205"></script>
+<script src="js/data/quiz-l8-14b.data.js?v=20261205"></script>
+<script src="js/quiz-l8-14b.js?v=20261205"></script>
+<script src="js/data/quiz-l15-19.data.js?v=20261205"></script>
+<script src="js/quiz-l15-19.js?v=20261205"></script>
+<script src="js/data/quiz-l15-19b.data.js?v=20261205"></script>
+<script src="js/quiz-l15-19b.js?v=20261205"></script>
+<script src="js/data/quiz-l20-27.data.js?v=20261205"></script>
+<script src="js/quiz-l20-27.js?v=20261205"></script>
+<script src="js/time.js?v=20261205"></script>
+<script src="js/direction.js?v=20261205"></script>
+<script src="js/antonym.js?v=20261205"></script>
+<script src="js/classifier.js?v=20261205"></script>
+<script src="js/hobby.js?v=20261205"></script>
+<script src="js/tones.js?v=20261205"></script>
+<script src="js/score-bridge.js?v=20261205"></script>
 <script src="js/sentence-game.js?v=20261205"></script>
-<script>window.BD_IMGS = {"outer": "img/body-outer.webp?v=20261119", "back": "img/body-back.webp?v=20261119", "skeleton": "img/body-skeleton.webp?v=20261119", "organs": "img/body-organs.webp?v=20261119"};</script>
-<script id="bd-module" src="js/body.js?v=20261119"></script>
-<script id="ft-module" src="js/family.js?v=20261119"></script>
+<script>window.BD_IMGS = {"outer": "img/body-outer.webp?v=20261205", "back": "img/body-back.webp?v=20261205", "skeleton": "img/body-skeleton.webp?v=20261205", "organs": "img/body-organs.webp?v=20261205"};</script>
+<script id="bd-module" src="js/body.js?v=20261205"></script>
+<script id="ft-module" src="js/family.js?v=20261205"></script>
 <script id="jy-engine" src="js/jy-engine.js?v=20261205"></script>
 </body>
 </html>
