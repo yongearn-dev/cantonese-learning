@@ -15,8 +15,8 @@ js/quiz-attempts.js   重考＋作答比較共用模組（QZA，紀錄存 localS
 js/quiz-l15-19.js     測驗（三）第15–19課 引擎工廠 window.QZ_L15(C)，A卷喺檔尾啟動（題目喺 js/data/quiz-l15-19.data.js）
 js/quiz-l15-19b.js    B卷：只係一行 QZ_L15({n:5,root:'qz5-root',prefix:'qz5-',data:'l15_19b'})（題目喺 js/data/quiz-l15-19b.data.js）
 js/time.js  direction.js  antonym.js  classifier.js  hobby.js  tones.js
-js/rearrange.js       「句式」頁第4個模式「🧩 重組練習」：讀 Google Sheet 三張表（ss_patterns／ss_words／ss_combos）即時生成新句；app.js buildSentence 會叫 RA.mount；用 APP_AWARD 計分
-css/rearrange.css     重組練習 CSS（全部限定 #ra-root）
+js/sentence-game.js   句式「🔀 重組句子」：限時計分＋拖拉排句（3 組×20 句題庫，每次抽 10 題；入口 window.scShow／scLeave，由 app.js buildSentence 呼叫）
+css/sentence-game.css 重組句子樣式（sc-*）
 js/score-bridge.js    APP_AWARD／APP_LOGHIST（身體、家庭計分橋）
 js/body.js  family.js 身體、家庭（Shadow DOM）
 js/jy-engine.js       全站粵拼／泰文引擎＋補音字典 JYM（必須最後載入）
@@ -28,7 +28,7 @@ tools/split-step*.py  拆檔腳本（記錄用，唔使再跑）
 ## 規則
 - **載入次序 = index.html 內 <script> 次序**（全部傳統 script，唔好加 defer／type=module，否則 file:// 開唔到，亦會打亂全域變數）。`app.js` 最先，`jy-engine.js` 最後。
 - 部署：成個資料夾放上 GitHub Pages，保持相對路徑。
-- 改咗任何 js／css／img，將 index.html 入面對應 `?v=20261119` 改做新日期（可以全部一齊改），避免學生手機用舊快取。
+- 改咗任何 js／css／img，將 index.html 入面對應 `?v=` 改做新日期（現為 20261205）（可以全部一齊改），避免學生手機用舊快取。
 - 補音字典：`node update-jym.js js/jy-engine.js`。
 - **改題目／改範圍／改時間：** 只改 `js/data/<卷>.data.js`（題目格式見檔內註解），之後更新 index.html 對應 `?v=`。
 - **加新一份測驗（同測驗（三）同款題型，例如 C 卷）：** 複製 `data/quiz-l15-19b.data.js` 改名，內裡 `window.QZ_DATA.<新key>`、CFG.QUIZ_ID（每份唔同）、FILE／SUBJECT／TITLE、題目；新增 `js/quiz-l15-19c.js` 一行 `window.QZ_L15({n:6,root:'qz6-root',prefix:'qz6-',data:'<新key>'});`；index.html 加 `<div id="qz6-root" style="display:none">`、hub 掣 `data-exam="6"`、兩個 `<script src>`（data 先，啟動檔後，要喺 quiz-l15-19.js 之後）；quiz-hub.js 嘅 `[1,2,3,4,5]` 加 6；jy-engine.js 嘅 `ZONE_NORB／ZONE_NOTH／EXAM` 同 index.html 內 `.qz-intro rt[data-j]` 名單加 `#qz6-root`；css/quiz.css 所有 `:is(#qz4-root,#qz5-root)` 加 `#qz6-root`（可用全域取代）。

@@ -33,7 +33,7 @@ const S = {
   tab: 'home',
   data: { vocab:[], dialogue:[], classifier:[], sentence:[], lessons:[] },
   vocabType: null, vocabSub: null, vocabIdx: 0,
-  ssPatternId: null,
+  ssPatternId: null, ssMode: 'learn',
   dlCat: 'all', dlId: null,
   showJyut: true, showThai: true,
   gameTab: 'color',
@@ -447,10 +447,6 @@ function showTab(tab) {
   if (tab === 'body' && window.bdShow) window.bdShow();
   if (S.tab === 'family' && tab !== 'family' && window.famLeave) window.famLeave();
   if (tab === 'family' && window.famShow) window.famShow();
-  if (S.tab === 'shopping' && tab !== 'shopping' && window.fsLeave) window.fsLeave();
-  if (tab === 'shopping' && window.fsShow) window.fsShow();
-  if (S.tab === 'weather' && tab !== 'weather' && window.wxLeave) window.wxLeave();
-  if (tab === 'weather' && window.wxShow) window.wxShow();
   if (tab === 'game' && (GS.tab === 'time' || GS.tab === 'direction' || GS.tab === 'classifier')) setGameTab(S.gameTab);   // 時間遊戲已搬去「時間」頁，遊戲頁回復自己嘅遊戲
   if (tab === 'quiz' && window.qzShow) window.qzShow();
   if (S.tab === 'soundalike' && tab !== 'soundalike' && window.saLeave) window.saLeave();
@@ -469,7 +465,7 @@ function showPage(id) {
 // ── HOME ──────────────────────────────────────────────────────
 function jyRuby(zh,jp){var q=(jp||'').trim().split(/\s+/).filter(Boolean),k=0,h='';Array.from(zh).forEach(function(c){if(/[\u3400-\u9fff]/.test(c)&&k<q.length)h+='<ruby class="jr">'+c+'<rt data-j="'+q[k++]+'"></rt></ruby>';else h+=c;});return h;}
 function buildHome() {
-  const modules=[{icon:'🔤',title:'粵拼',jp:'jyut6 ping3',sub:'聲母＋韻母＋聲調 卡牌練習',tab:'jyutping'},{icon:'🃏',title:'音近卡牌',jp:'jam1 gan6 kaat1 paai2',sub:'分清「好似噉」嘅廣東話：圖鑑、聽音辨詞、翻牌配對',tab:'soundalike'},{icon:'📚',title:'詞彙學習卡',jp:'ci4 wui6 hok6 zaap6 kaat1',sub:'翻卡練習基本詞彙',tab:'vocab'},{icon:'📐',title:'句子結構',jp:'geoi3 zi2 git3 kau3',sub:'睇清楚廣東話句式',tab:'sentence'},{icon:'🀄',title:'量詞',jp:'loeng6 ci4',sub:'個・隻・條・張・件・部…＋顏色大細・組合器・句子遊戲・量詞配對',tab:'classifier'},{icon:'🎈',title:'興趣',jp:'hing3 ceoi3',sub:'運動・音樂・藝術手工・煮嘢食・休閒・頻率尺・句式・遊戲',tab:'hobby'},{icon:'🫀',title:'身體',jp:'san1 tai2',sub:'部位・邊度痛・量詞・左右・功能・練習',tab:'body'},{icon:'👨‍👩‍👧‍👦',title:'家庭',jp:'gaa1 ting4',sub:'家譜・結婚生仔・稱呼遊戲・句子',tab:'family'},{icon:'⏰',title:'認識時間',jp:'jan6 sik1 si4 gaan3',sub:'點·鐘·時間分別・一日時段・點鐘・字同搭・近似講法・例句・時長・日期星期・婆婆日程・小測・時間遊戲',tab:'time'},{icon:'🧭',title:'方向',jp:'fong1 hoeng3',sub:'位置・東南西北・入面出面・嚟去・句型・練習・方向遊戲',tab:'dir'},{icon:'↔',title:'相反詞',jp:'soeng1 faan2 ci4',sub:'高矮肥瘦・快慢輕重…・程度詞・練習',tab:'anto'},{icon:'🛒',title:'落街買餸',jp:'lok6 gaai1 maai5 sung3',sub:'街市菜檔・豬肉檔・魚檔・生果舖・雜貨舖・紙幣硬幣・家常菜・練習',tab:'shopping'},{icon:'🌦',title:'天氣',jp:'tin1 hei3',sub:'四季・警告信號（風球／暴雨）・詞彙・對話・練習',tab:'weather'},{icon:'💬',title:'情景對話',jp:'cing4 ging2 deoi3 waa6',sub:'照顧・街市・緊急情況',tab:'dialogue'},{icon:'📖',title:'課堂材料',jp:'fo3 tong4 coi4 liu2',sub:'Chapter・Grammar・Extra',tab:'lessons'},{icon:'📝',title:'測驗',jp:'cak1 jim6',sub:'課堂測驗（一）第1–7課・（二）A／B卷 第8–14課・限時60分鐘',tab:'quiz'},{icon:'🎮',title:'互動遊戲',jp:'wu6 dung6 jau4 hei3',sub:'顏色遊戲（時間、方向、量詞遊戲喺各自分頁入面）',tab:'game'}];
+  const modules=[{icon:'🔤',title:'粵拼',jp:'jyut6 ping3',sub:'聲母＋韻母＋聲調 卡牌練習',tab:'jyutping'},{icon:'🃏',title:'音近卡牌',jp:'jam1 gan6 kaat1 paai2',sub:'分清「好似噉」嘅廣東話：圖鑑、聽音辨詞、翻牌配對',tab:'soundalike'},{icon:'📚',title:'詞彙學習卡',jp:'ci4 wui6 hok6 zaap6 kaat1',sub:'翻卡練習基本詞彙',tab:'vocab'},{icon:'📐',title:'句子結構',jp:'geoi3 zi2 git3 kau3',sub:'睇清楚廣東話句式',tab:'sentence'},{icon:'🀄',title:'量詞',jp:'loeng6 ci4',sub:'個・隻・條・張・件・部…＋顏色大細・組合器・句子遊戲・量詞配對',tab:'classifier'},{icon:'🎈',title:'興趣',jp:'hing3 ceoi3',sub:'運動・音樂・藝術手工・煮嘢食・休閒・頻率尺・句式・遊戲',tab:'hobby'},{icon:'🫀',title:'身體',jp:'san1 tai2',sub:'部位・邊度痛・量詞・左右・功能・練習',tab:'body'},{icon:'👨‍👩‍👧‍👦',title:'家庭',jp:'gaa1 ting4',sub:'家譜・結婚生仔・稱呼遊戲・句子',tab:'family'},{icon:'⏰',title:'認識時間',jp:'jan6 sik1 si4 gaan3',sub:'點·鐘·時間分別・一日時段・點鐘・字同搭・近似講法・例句・時長・日期星期・婆婆日程・小測・時間遊戲',tab:'time'},{icon:'🧭',title:'方向',jp:'fong1 hoeng3',sub:'位置・東南西北・入面出面・嚟去・句型・練習・方向遊戲',tab:'dir'},{icon:'↔',title:'相反詞',jp:'soeng1 faan2 ci4',sub:'高矮肥瘦・快慢輕重…・程度詞・練習',tab:'anto'},{icon:'💬',title:'情景對話',jp:'cing4 ging2 deoi3 waa6',sub:'照顧・街市・緊急情況',tab:'dialogue'},{icon:'📖',title:'課堂材料',jp:'fo3 tong4 coi4 liu2',sub:'Chapter・Grammar・Extra',tab:'lessons'},{icon:'📝',title:'測驗',jp:'cak1 jim6',sub:'課堂測驗（一）第1–7課・（二）A／B卷 第8–14課・限時60分鐘',tab:'quiz'},{icon:'🎮',title:'互動遊戲',jp:'wu6 dung6 jau4 hei3',sub:'顏色遊戲（時間、方向、量詞遊戲喺各自分頁入面）',tab:'game'}];
   $('navCards').innerHTML = modules.map(m=>'<div class="nav-card" onclick="showTab(\''+m.tab+'\')"><div class="nav-row"><span class="nav-icon">'+m.icon+'</span><span class="nav-title">'+jyRuby(m.title,m.jp)+'</span></div><div class="nav-sub">'+m.sub+'</div></div>').join('');
 }
 
@@ -662,19 +658,19 @@ function buildSentence(){
   const ids=[...new Set(learnSens.map(x=>x.pid))];
   if(!ids.includes(S.ssPatternId))S.ssPatternId=ids[0];
   const mode=$('ssMode');mode.innerHTML='';
-  [['learn','📖 學習'],['game','🎮 重組句子'],['challenge','⏱ 重組挑戰']].forEach(([m,label])=>{
-    const b=h('button','seg-btn'+(SG.mode===m?' act':''),label);
-    b.addEventListener('click',()=>{if(SG.mode===m)return;chStop();CH.view='menu';SG.mode=m;if(m==='game')startSsGame();buildSentence();});
+  [['learn','📖 學習'],['game','🔀 重組句子']].forEach(([m,label])=>{
+    const b=h('button','seg-btn'+(S.ssMode===m?' act':''),label);
+    b.addEventListener('click',()=>{if(S.ssMode===m)return;if(S.ssMode==='game'&&window.scLeave)window.scLeave();S.ssMode=m;buildSentence();});
     mode.appendChild(b);
   });
-  const learn=SG.mode==='learn';
+  const learn=S.ssMode==='learn';
   $('ssFilterBar').style.display=learn?'':'none';
   $('ssContent').style.display=learn?'':'none';
   $('ssGame').style.display=learn?'none':'';
   if(!learn){
-    if(SG.mode==='challenge'){renderChallenge();return;}
-    if(!SG.queue.length)startSsGame();
-    renderSsGame();return;
+    if(window.scShow)window.scShow($('ssGame'));
+    else $('ssGame').innerHTML='<div class="ss-card">重組句子模組（js/sentence-game.js）未載入</div>';
+    return;
   }
   const bar=$('ssFilterBar');bar.innerHTML='';
   ids.forEach(id=>{
@@ -690,287 +686,6 @@ function renderSentence(){
   if(!list.length){$('ssContent').innerHTML='';return;}
   $('ssContent').innerHTML=list.map(meta=>'<div class="ss-card"><div style="font-size:12px;color:var(--text-sub);font-family:\'Noto Sans Thai\';margin-bottom:8px">'+meta.titleThai+'</div><div class="ss-ex">'+meta.example+'</div><div class="ss-jyut">'+meta.jyutping+'</div><div class="ss-thai">'+meta.thai+'</div></div><div class="ss-tokens" style="margin-bottom:18px">'+meta.rows.map(t=>'<div class="ss-tok" style="border-color:'+t.color+'"><div class="tok-role" style="color:'+t.color+'">'+t.role+'</div><div class="tok-char">'+t.text+'</div><div class="tok-jyut">'+t.jyut+'</div><div class="tok-thai">'+t.roleThai+'</div></div>').join('')+'</div>').join('');
 }
-
-//  SENTENCE GAME
-const SG={mode:'learn',queue:[],i:0,tokens:[],pool:[],slots:[],tries:0,hint:false,done:false,score:0,marks:null,msg:'',gaveUp:false,finished:false};
-const SG_ROUND=5;
-function ssGamePool(){
-  const all=ssSentences().filter(x=>x.rows.length>=2);
-  const g=all.filter(ssIsGame);
-  return g.length?g:all;   // 有「重組」題庫就淨係用佢，冇就用晒所有句子
-}
-function startSsGame(){
-  SG.queue=shuffle(ssGamePool()).slice(0,SG_ROUND);
-  SG.i=0;SG.score=0;SG.finished=false;
-  if(SG.queue.length)ssNewQuestion();
-}
-function ssNewQuestion(){
-  const p=SG.queue[SG.i];
-  SG.tokens=p.rows.map((r,k)=>({k,text:String(r.text).trim(),jyut:r.jyut||'',role:r.role||'',roleThai:r.roleThai||'',color:r.color||'#0E6B57'}));
-  const correct=SG.tokens.map(t=>t.text).join('|');
-  const distinct=new Set(SG.tokens.map(t=>t.text)).size>1;
-  let pool=shuffle(SG.tokens.map(t=>t.k));
-  for(let n=0;n<12&&distinct&&pool.map(k=>SG.tokens[k].text).join('|')===correct;n++)pool=shuffle(pool);
-  SG.pool=pool;
-  SG.slots=SG.tokens.map(()=>null);
-  SG.tries=0;SG.hint=false;SG.done=false;SG.marks=null;SG.msg='';SG.gaveUp=false;
-}
-function ssAddScore(n){
-  if(!n)return;
-  SG.score+=n;
-  var prev=S.totalScore;S.totalScore+=n;var chip=$('totalScore');
-  animateNumber(chip,prev,S.totalScore,600,'','★ ');
-  chip.classList.remove('bump');void chip.offsetWidth;chip.classList.add('bump');
-}
-function ssCardHtml(t,extra,onclick,showRole){
-  const role=showRole&&t.role?'<div class="sg-role" style="color:'+t.color+'">'+t.role+(t.roleThai?' · '+t.roleThai:'')+'</div>':'';
-  return'<button class="sg-card'+(extra||'')+'" style="'+(showRole?'border-color:'+t.color:'')+'" '+(onclick?'onclick="'+onclick+'"':'disabled')+'>'+role+'<div class="sg-char">'+t.text+'</div>'+(t.jyut?'<div class="sg-jyut">'+t.jyut+'</div>':'')+'</button>';
-}
-function renderSsGame(){
-  const box=$('ssGame');
-  if(!SG.queue.length){
-    box.innerHTML='<div class="ss-card"><div style="font-size:14px;color:var(--text-sub)">「句式」Sheet 暫時未有可以玩嘅句子。每個 pattern_id 要有最少 2 行 token（part_order、text）。</div></div>';
-    return;
-  }
-  if(SG.finished){
-    box.innerHTML='<div class="ss-card" style="text-align:center"><div style="font-size:40px">🎉</div><div class="ss-ex">完成晒！</div><div style="margin:8px 0 14px;color:var(--text-sub)">今次得 <b style="color:var(--accent)">'+SG.score+'</b> 分（'+SG.queue.length+' 題）</div><button class="sg-btn primary" onclick="ssRestart()">再玩一次</button></div>';
-    return;
-  }
-  const p=SG.queue[SG.i];
-  const placed=new Set(SG.slots.filter(k=>k!==null));
-  const allFilled=SG.slots.every(k=>k!==null);
-  const reveal=SG.hint||SG.done;
-  const slotsHtml=SG.slots.map((k,idx)=>{
-    if(k===null)return'<div class="sg-slot"><span class="sg-n">'+(idx+1)+'</span></div>';
-    const t=SG.tokens[k];
-    const cls=SG.done?' ok':(SG.marks?(SG.marks[idx]?' ok':' bad'):'');
-    return'<div class="sg-slot filled">'+ssCardHtml(t,cls,SG.done?'':'ssTakeBack('+idx+')',reveal)+'</div>';
-  }).join('');
-  const poolHtml=SG.pool.filter(k=>!placed.has(k)).map(k=>ssCardHtml(SG.tokens[k],'','ssPlace('+k+')',SG.hint)).join('');
-  let actions='';
-  if(SG.done){
-    actions='<button class="sg-btn primary" onclick="ssNext()">'+(SG.i+1>=SG.queue.length?'睇成績 ➜':'下一題 ➜')+'</button>';
-  }else{
-    actions='<button class="sg-btn primary" '+(allFilled?'':'disabled')+' onclick="ssCheck()">檢查答案</button><button class="sg-btn" onclick="ssReset()">🔄 重來</button>'+(SG.tries>=2?'<button class="sg-btn" onclick="ssGiveUp()">👀 睇答案</button>':'');
-  }
-  const feedback=SG.msg?'<div class="sg-msg '+(SG.done&&!SG.gaveUp?'good':(SG.done?'':'bad'))+'">'+SG.msg+'</div>':'';
-  const fullText=SG.tokens.map(t=>t.text).join('');
-  const doneCard=SG.done?'<div class="ss-card" style="margin-top:12px"><div class="ss-ex">'+fullText+'</div><div class="ss-jyut">'+(p.jyutping||'')+'</div><div class="ss-thai">'+(p.thai||'')+'</div></div>':'';
-  box.innerHTML='<div class="g-hdr"><span class="score-pill">★ '+SG.score+'</span><span class="round-pill">'+(SG.i+1)+' / '+SG.queue.length+'</span></div>'
-    +'<div class="ss-card"><div style="font-size:12px;color:var(--text-sub);margin-bottom:6px">將卡牌排成正確嘅句子 👇</div>'
-    +(p.thai?'<div class="sg-q" style="font-family:\'Noto Sans Thai\'">'+p.thai+'</div>':'<div class="sg-q">請排出正確嘅句子</div>')
-    +'<div class="sg-tools">'+(Speech.supported?'<button class="sg-mini" onclick="ssSpeak()">🔊 聽句子</button>':'')+'<button class="sg-mini'+(SG.hint?' on':'')+'" onclick="ssHint()">💡 顯示詞性</button></div></div>'
-    +'<div class="sg-slots">'+slotsHtml+'</div>'
-    +(SG.done?'':'<div class="sg-pool">'+poolHtml+'</div>')
-    +feedback+'<div class="sg-actions">'+actions+'</div>'+doneCard;
-}
-window.ssPlace=k=>{if(SG.done)return;const i=SG.slots.indexOf(null);if(i<0)return;SG.slots[i]=k;SG.marks=null;SG.msg='';renderSsGame();};
-window.ssTakeBack=i=>{if(SG.done)return;SG.slots[i]=null;SG.marks=null;SG.msg='';renderSsGame();};
-window.ssReset=()=>{SG.slots=SG.tokens.map(()=>null);SG.marks=null;SG.msg='';renderSsGame();};
-window.ssHint=()=>{SG.hint=!SG.hint;renderSsGame();};
-window.ssSpeak=()=>{Speech.speak(SG.tokens.map(t=>t.text).join(''));};
-window.ssCheck=()=>{
-  const marks=SG.slots.map((k,i)=>SG.tokens[k].text===SG.tokens[i].text);
-  if(marks.every(Boolean)){
-    const pts=SG.tries===0?10:SG.tries===1?5:2;
-    ssAddScore(pts);
-    SG.done=true;SG.marks=null;SG.msg='✅ 啱！+'+pts+' 分';
-  }else{
-    SG.tries++;SG.marks=marks;SG.msg='❌ 有'+marks.filter(x=>!x).length+'個位未啱（紅色嗰啲），撳紅色卡牌拎走再試下';
-  }
-  renderSsGame();
-};
-window.ssGiveUp=()=>{
-  SG.slots=SG.tokens.map(t=>t.k);
-  SG.done=true;SG.gaveUp=true;SG.marks=null;SG.msg='正確答案如下，下次加油 💪';
-  renderSsGame();
-};
-window.ssNext=()=>{
-  if(SG.i+1>=SG.queue.length){SG.finished=true;}else{SG.i++;ssNewQuestion();}
-  renderSsGame();
-};
-window.ssRestart=()=>{startSsGame();renderSsGame();};
-
-// ── SENTENCE CHALLENGE（重組挑戰）─────────────────────────────
-// 3 組 × 10 題，每題 2 分（滿分 20），限時；可以不斷重做（每次題目次序同卡牌次序都會重新洗牌）。
-// 題庫直接寫喺呢度：p = [[詞, 粵拼], ...]（正確次序）；th = 泰文意思；alt = 其他同樣正確嘅排法（可選）。
-// 想改時限：改每組嘅 sec（秒）。計時只會喺「作答中」行，睇答案時會暫停。
-const CH_PTS=2;
-const CH_SETS=[
- {id:'a',icon:'🌱',name:'第一組・基本句',jp:'dai6 jat1 zou2 · gei1 bun2 geoi3',sec:300,items:[
-  {p:[['媽媽','maa1 maa1'],['帶','daai3'],['仔仔','zai2 zai2'],['出街','ceot1 gaai1']],th:'แม่พาลูกไปเที่ยวข้างนอก'},
-  {p:[['我','ngo5'],['今日','gam1 jat6'],['去','heoi3'],['學校','hok6 haau6']],th:'วันนี้ฉันไปโรงเรียน',alt:['今日我去學校']},
-  {p:[['爸爸','baa4 baa1'],['喺','hai2'],['屋企','uk1 kei2'],['睇','tai2'],['報紙','bou3 zi2']],th:'พ่ออ่านหนังสือพิมพ์อยู่ที่บ้าน'},
-  {p:[['家姐','gaa1 ze1'],['飲','jam2'],['咗','zo2'],['一杯','jat1 bui1'],['水','seoi2']],th:'พี่สาวดื่มน้ำไปหนึ่งแก้ว'},
-  {p:[['弟弟','dai6 dai2'],['買','maai5'],['咗','zo2'],['三個','saam1 go3'],['麵包','min6 baau1']],th:'น้องชายซื้อขนมปังไปสามชิ้น'},
-  {p:[['婆婆','po4 po2'],['喺','hai2'],['公園','gung1 jyun2'],['散步','saan3 bou6']],th:'คุณยายเดินเล่นอยู่ที่สวนสาธารณะ'},
-  {p:[['我','ngo5'],['想','soeng2'],['食','sik6'],['炒飯','caau2 faan6']],th:'ฉันอยากกินข้าวผัด'},
-  {p:[['老師','lou5 si1'],['教','gaau3'],['我哋','ngo5 dei6'],['廣東話','gwong2 dung1 waa2']],th:'ครูสอนภาษากวางตุ้งให้พวกเรา'},
-  {p:[['佢','keoi5'],['每日','mui5 jat6'],['坐','co5'],['巴士','baa1 si2'],['返工','faan1 gung1']],th:'เขานั่งรถบัสไปทำงานทุกวัน',alt:['每日佢坐巴士返工']},
-  {p:[['小朋友','siu2 pang4 jau5'],['喺','hai2'],['課室','fo3 sat1'],['做功課','zou6 gung1 fo3']],th:'เด็ก ๆ ทำการบ้านอยู่ในห้องเรียน'}
- ]},
- {id:'b',icon:'🌿',name:'第二組・日常句',jp:'dai6 ji6 zou2 · jat6 soeng4 geoi3',sec:360,items:[
-  {p:[['我','ngo5'],['琴日','kam4 jat6'],['喺','hai2'],['屋企','uk1 kei2'],['休息','jau1 sik1']],th:'เมื่อวานฉันพักผ่อนอยู่ที่บ้าน',alt:['琴日我喺屋企休息']},
-  {p:[['佢','keoi5'],['今日','gam1 jat6'],['冇','mou5'],['返','faan1'],['學校','hok6 haau6']],th:'วันนี้เขาไม่ได้ไปโรงเรียน',alt:['今日佢冇返學校']},
-  {p:[['你','nei5'],['星期日','sing1 kei4 jat6'],['去唔去','heoi3 m4 heoi3'],['行山','haang4 saan1'],['呀','aa3']],th:'วันอาทิตย์คุณจะไปเดินเขาไหม',alt:['星期日你去唔去行山呀']},
-  {p:[['呢本','ni1 bun2'],['書','syu1'],['幾多','gei2 do1'],['錢','cin2'],['呀','aa3']],th:'หนังสือเล่มนี้ราคาเท่าไร'},
-  {p:[['我哋','ngo5 dei6'],['晏晝','aan3 zau3'],['喺','hai2'],['茶餐廳','caa4 caan1 teng1'],['食飯','sik6 faan6']],th:'พวกเรากินข้าวเที่ยงที่ร้านชาจั๊นเทง',alt:['晏晝我哋喺茶餐廳食飯']},
-  {p:[['阿媽','aa3 maa1'],['喺','hai2'],['街市','gaai1 si5'],['買','maai5'],['咗','zo2'],['啲菜','di1 coi3']],th:'แม่ซื้อผักที่ตลาดสด'},
-  {p:[['佢','keoi5'],['唔','m4'],['鍾意','zung1 ji3'],['食','sik6'],['辣嘅','laat6 ge3'],['嘢','je5']],th:'เขาไม่ชอบกินของเผ็ด'},
-  {p:[['請問','cing2 man6'],['洗手間','sai2 sau2 gaan1'],['喺','hai2'],['邊度','bin1 dou6'],['呀','aa3']],th:'ขอถามหน่อย ห้องน้ำอยู่ที่ไหน'},
-  {p:[['我','ngo5'],['想','soeng2'],['買','maai5'],['一部','jat1 bou6'],['新手機','san1 sau2 gei1']],th:'ฉันอยากซื้อโทรศัพท์มือถือเครื่องใหม่'},
-  {p:[['阿明','aa3 ming4'],['比','bei2'],['我','ngo5'],['高','gou1'],['好多','hou2 do1']],th:'อาหมิงสูงกว่าฉันมาก'}
- ]},
- {id:'c',icon:'🌳',name:'第三組・進階句',jp:'dai6 saam1 zou2 · zeon3 gaai1 geoi3',sec:420,items:[
-  {p:[['我','ngo5'],['同','tung4'],['朋友','pang4 jau5'],['一齊','jat1 cai4'],['去','heoi3'],['食飯','sik6 faan6']],th:'ฉันไปกินข้าวกับเพื่อน'},
-  {p:[['佢','keoi5'],['而家','ji4 gaa1'],['喺','hai2'],['廚房','cyu4 fong2'],['煮','zyu2'],['緊','gan2'],['飯','faan6']],th:'ตอนนี้เขากำลังหุงข้าวอยู่ในครัว',alt:['而家佢喺廚房煮緊飯']},
-  {p:[['老師','lou5 si1'],['畀','bei2'],['咗','zo2'],['一本','jat1 bun2'],['書','syu1'],['我','ngo5']],th:'ครูให้หนังสือฉันหนึ่งเล่ม',alt:['老師畀咗我一本書']},
-  {p:[['因為','jan1 wai6'],['落雨','lok6 jyu5'],['所以','so2 ji5'],['我哋','ngo5 dei6'],['唔','m4'],['出街','ceot1 gaai1']],th:'เพราะฝนตก พวกเราจึงไม่ออกไปข้างนอก'},
-  {p:[['我','ngo5'],['食完','sik6 jyun4'],['飯','faan6'],['之後','zi1 hau6'],['去','heoi3'],['洗碗','sai2 wun2']],th:'หลังกินข้าวเสร็จฉันไปล้างจาน'},
-  {p:[['我','ngo5'],['阿爺','aa3 je4'],['行','haang4'],['得','dak1'],['好','hou2'],['慢','maan6']],th:'คุณปู่ของฉันเดินช้ามาก'},
-  {p:[['呢度','ni1 dou6'],['有','jau5'],['好多','hou2 do1'],['人','jan4'],['喺度','hai2 dou6'],['排隊','paai4 deoi2']],th:'ที่นี่มีคนมากมายกำลังต่อคิวอยู่'},
-  {p:[['如果','jyu4 gwo2'],['聽日','ting1 jat6'],['唔','m4'],['落雨','lok6 jyu5'],['我','ngo5'],['就','zau6'],['去','heoi3'],['行山','haang4 saan1']],th:'ถ้าพรุ่งนี้ฝนไม่ตก ฉันก็จะไปเดินเขา'},
-  {p:[['我','ngo5'],['從來','cung4 loi4'],['都','dou1'],['冇','mou5'],['食過','sik6 gwo3'],['榴槤','lau4 lin4']],th:'ฉันไม่เคยกินทุเรียนมาก่อนเลย'},
-  {p:[['呢個','ni1 go3'],['問題','man6 tai4'],['比','bei2'],['嗰個','go2 go3'],['難','naan4'],['好多','hou2 do1']],th:'ปัญหานี้ยากกว่าข้อนั้นมาก'}
- ]}
-];
-const CH={view:'menu',set:0,q:[],i:0,tokens:[],pool:[],slots:[],checked:false,ok:false,score:0,total:0,left:0,used:0,results:[],timer:null,jyut:true,timeout:false,newBest:false,prevBest:null};
-function chLoadBest(id){try{return JSON.parse(localStorage.getItem('ch_best_'+id)||'null');}catch(e){return null;}}
-function chSaveBest(id,v){try{localStorage.setItem('ch_best_'+id,JSON.stringify(v));}catch(e){}}
-function chStop(){if(CH.timer){clearInterval(CH.timer);CH.timer=null;}}
-function chFmt(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
-function chFull(it){return it.p.map(x=>x[0]).join('');}
-function chFullJyut(it){return it.p.map(x=>x[1]).join(' ');}
-function chAccept(it){return [chFull(it)].concat(it.alt||[]);}
-function chAddTotal(n){
-  const prev=S.totalScore;S.totalScore+=n;const chip=$('totalScore');
-  if(chip){animateNumber(chip,prev,S.totalScore,600,'','★ ');chip.classList.remove('bump');void chip.offsetWidth;chip.classList.add('bump');}
-}
-window.chStart=function(idx){
-  const set=CH_SETS[idx];
-  chStop();
-  CH.set=idx;CH.q=shuffle(set.items.slice());CH.i=0;CH.score=0;CH.results=[];
-  CH.total=set.sec;CH.left=set.sec;CH.used=0;CH.timeout=false;CH.newBest=false;CH.view='run';
-  chNewQ();
-  CH.timer=setInterval(chTick,1000);
-  renderChallenge();
-};
-function chNewQ(){
-  const it=CH.q[CH.i];
-  CH.tokens=it.p.map((x,k)=>({k,text:x[0],jyut:x[1]}));
-  const correct=chFull(it);
-  let pool=shuffle(CH.tokens.map(t=>t.k));
-  for(let n=0;n<12&&pool.map(k=>CH.tokens[k].text).join('')===correct;n++)pool=shuffle(pool);
-  CH.pool=pool;CH.slots=CH.tokens.map(()=>null);CH.checked=false;CH.ok=false;
-}
-function chTick(){
-  // 離開句式分頁／睇答案時暫停
-  if(CH.view!=='run'||CH.checked||SG.mode!=='challenge'||S.tab!=='sentence')return;
-  CH.left--;
-  const el=$('chTime');
-  if(el){el.textContent='⏱ '+chFmt(CH.left);el.classList.toggle('warn',CH.left<=30);}
-  if(CH.left<=0)chTimeUp();
-}
-function chTimeUp(){
-  for(let j=CH.i;j<CH.q.length;j++)CH.results.push({it:CH.q[j],ans:null,ok:false});
-  chFinish(true);
-}
-function chFinish(timeout){
-  chStop();
-  CH.timeout=timeout;CH.used=CH.total-Math.max(0,CH.left);CH.view='result';
-  const id=CH_SETS[CH.set].id,rec={score:CH.score,time:CH.used},best=chLoadBest(id);
-  CH.prevBest=best;
-  CH.newBest=CH.score>0&&(!best||rec.score>best.score||(rec.score===best.score&&rec.time<best.time));
-  if(CH.newBest)chSaveBest(id,rec);
-  renderChallenge();
-}
-function chCardHtml(t,extra,onclick){
-  return'<button class="sg-card'+(extra||'')+'" '+(onclick?'onclick="'+onclick+'"':'disabled')+'><div class="sg-char">'+t.text+'</div>'+(t.jyut?'<div class="sg-jyut">'+t.jyut+'</div>':'')+'</button>';
-}
-function renderChallenge(){
-  const box=$('ssGame');if(!box)return;
-  if(CH.view==='run'){renderChRun(box);return;}
-  if(CH.view==='result'){renderChResult(box);return;}
-  const max=CH_PTS*10;
-  box.innerHTML='<div class="ss-card"><div class="ss-ex">⏱ 重組挑戰</div><div class="ss-jyut">cung4 zou2 teng4 zin3</div>'
-    +'<div class="ch-intro">3 組練習，每組 10 題，每題 '+CH_PTS+' 分，滿分 '+max+' 分。要喺限時入面將卡牌排成正確句子，做錯唔扣分。可以重覆挑戰，每次題目次序都唔同，目標係刷新自己嘅最佳成績！</div>'
-    +'<div class="ch-intro th-t" style="font-family:\'Noto Sans Thai\'">3 ชุด ชุดละ 10 ข้อ ข้อละ '+CH_PTS+' คะแนน (เต็ม '+max+') เรียงการ์ดให้เป็นประโยคที่ถูกต้องภายในเวลาที่กำหนด ทำซ้ำได้ไม่จำกัด</div></div>'
-    +CH_SETS.map((s,i)=>{
-      const b=chLoadBest(s.id);
-      return'<button class="ch-set" onclick="chStart('+i+')"><span class="ch-set-ic">'+s.icon+'</span><span class="ch-set-main"><div class="ch-set-name">'+s.name+'</div><div class="ch-set-jp">'+s.jp+'</div><div class="ch-set-meta">'+s.items.length+' 題 · 限時 '+chFmt(s.sec)+'</div></span><span class="ch-set-best">'+(b?'🏅 '+b.score+' / '+max+'<br><span style="font-weight:400">'+chFmt(b.time)+'</span>':'未挑戰')+'</span></button>';
-    }).join('');
-}
-function renderChRun(box){
-  const it=CH.q[CH.i],n=CH.q.length;
-  const placed=new Set(CH.slots.filter(k=>k!==null));
-  const allFilled=CH.slots.every(k=>k!==null);
-  const slotsHtml=CH.slots.map((k,idx)=>{
-    if(k===null)return'<div class="sg-slot"><span class="sg-n">'+(idx+1)+'</span></div>';
-    const cls=CH.checked?(CH.ok?' ok':' bad'):'';
-    return'<div class="sg-slot filled">'+chCardHtml(CH.tokens[k],cls,CH.checked?'':'chTakeBack('+idx+')')+'</div>';
-  }).join('');
-  const poolHtml=CH.pool.filter(k=>!placed.has(k)).map(k=>chCardHtml(CH.tokens[k],'','chPlace('+k+')')).join('');
-  let actions,fb='';
-  if(CH.checked){
-    const last=CH.i+1>=n;
-    actions='<button class="sg-btn primary" onclick="chNext()">'+(last?'睇成績 ➜':'下一題 ➜')+'</button>';
-    fb='<div class="ch-fb '+(CH.ok?'ok':'bad')+'"><div class="ch-fb-t">'+(CH.ok?'✅ 啱！+'+CH_PTS+' 分':'❌ 唔啱，正確答案係：')+'</div>'
-      +'<div class="ss-ex">'+chFull(it)+'</div><div class="ss-jyut">'+chFullJyut(it)+'</div><div class="ss-thai">'+it.th+'</div>'
-      +(Speech.supported?'<div class="sg-tools" style="margin-top:8px"><button class="sg-mini" onclick="chSpeak()">🔊 聽句子</button></div>':'')+'</div>';
-  }else{
-    actions='<button class="sg-btn primary" '+(allFilled?'':'disabled')+' onclick="chCheck()">確認答案</button><button class="sg-btn" onclick="chReset()">🔄 重來</button>';
-  }
-  box.innerHTML='<div class="'+(CH.jyut?'':'ch-nojyut')+'">'
-    +'<div class="ch-hdr"><span class="score-pill">★ '+CH.score+'</span><span class="round-pill">'+(CH.i+1)+' / '+n+'</span><span class="ch-time'+(CH.left<=30?' warn':'')+'" id="chTime">⏱ '+chFmt(CH.left)+'</span></div>'
-    +'<div class="ch-bar"><i style="width:'+Math.round((CH.i+(CH.checked?1:0))/n*100)+'%"></i></div>'
-    +'<div class="ss-card"><div style="font-size:12px;color:var(--text-sub);margin-bottom:6px">'+CH_SETS[CH.set].name+' · 將卡牌排成正確嘅句子 👇</div>'
-    +'<div class="sg-q" style="font-family:\'Noto Sans Thai\'">'+it.th+'</div>'
-    +'<div class="sg-tools"><button class="sg-mini'+(CH.jyut?' on':'')+'" onclick="chToggleJyut()">粵拼 '+(CH.jyut?'開':'關')+'</button><button class="sg-mini" onclick="chQuit()">✖ 退出</button></div></div>'
-    +'<div class="sg-slots">'+slotsHtml+'</div>'
-    +(CH.checked?'':'<div class="sg-pool">'+poolHtml+'</div>')
-    +fb+'<div class="sg-actions">'+actions+'</div></div>';
-}
-function renderChResult(box){
-  const max=CH_PTS*10,s=CH_SETS[CH.set],pct=CH.score/max;
-  const emo=pct>=.9?'🏆':pct>=.7?'🎉':pct>=.5?'👍':'💪';
-  const msg=pct>=.9?'好叻呀！':pct>=.7?'做得好！':pct>=.5?'唔錯，再練多次！':'加油，再嚟一次！';
-  const rows=CH.results.map(r=>{
-    const mine=r.ans===null?'⌛ 時間到，未做':(r.ok?'':'你嘅答案：'+r.ans);
-    return'<div class="ch-row"><div class="ch-row-m">'+(r.ok?'✅':'❌')+'</div><div class="ch-row-b"><div class="ch-row-z">'+chFull(r.it)+'</div><div class="ss-jyut">'+chFullJyut(r.it)+'</div><div class="ss-thai">'+r.it.th+'</div>'+(mine?'<div class="ch-row-mine">'+mine+'</div>':'')+'</div></div>';
-  }).join('');
-  const bestNow=chLoadBest(s.id);
-  box.innerHTML='<div class="ss-card" style="text-align:center"><div class="ch-big">'+emo+'</div><div class="ss-ex">'+(CH.timeout?'⏰ 時間到！':msg)+'</div>'
-    +'<div class="ch-score">'+CH.score+'<small> / '+max+'</small></div>'
-    +'<div class="ch-stats"><span>答啱 '+CH.results.filter(r=>r.ok).length+' / '+CH.q.length+' 題</span><span>⏱ 用時 '+chFmt(CH.used)+'</span>'+(bestNow?'<span>🏅 最佳 '+bestNow.score+' 分 · '+chFmt(bestNow.time)+'</span>':'')+'</div>'
-    +(CH.newBest?'<div class="ch-new">🎊 新紀錄！</div>':'')
-    +'<div class="sg-actions"><button class="sg-btn primary" onclick="chStart('+CH.set+')">🔁 再做一次</button><button class="sg-btn" onclick="chMenu()">揀其他組</button></div></div>'
-    +'<div class="ss-card"><div style="font-size:13px;font-weight:700;margin-bottom:6px">📋 逐題檢討</div>'+rows+'</div>';
-}
-window.chPlace=k=>{if(CH.checked)return;const i=CH.slots.indexOf(null);if(i<0)return;CH.slots[i]=k;renderChallenge();};
-window.chTakeBack=i=>{if(CH.checked)return;CH.slots[i]=null;renderChallenge();};
-window.chReset=()=>{if(CH.checked)return;CH.slots=CH.tokens.map(()=>null);renderChallenge();};
-window.chToggleJyut=()=>{CH.jyut=!CH.jyut;renderChallenge();};
-window.chSpeak=()=>{Speech.speak(chFull(CH.q[CH.i]));};
-window.chCheck=()=>{
-  if(CH.checked||CH.slots.some(k=>k===null))return;
-  const it=CH.q[CH.i];
-  const ans=CH.slots.map(k=>CH.tokens[k].text).join('');
-  const ok=chAccept(it).indexOf(ans)>=0;
-  CH.checked=true;CH.ok=ok;
-  if(ok){CH.score+=CH_PTS;chAddTotal(CH_PTS);}
-  CH.results.push({it,ans,ok});
-  renderChallenge();
-};
-window.chNext=()=>{
-  if(!CH.checked)return;
-  if(CH.i+1>=CH.q.length){chFinish(false);return;}
-  CH.i++;chNewQ();renderChallenge();
-};
-window.chQuit=()=>{
-  if(!confirm('退出會失去今次成績，確定？'))return;
-  chStop();CH.view='menu';renderChallenge();
-};
-window.chMenu=()=>{chStop();CH.view='menu';renderChallenge();};
 
 // ── CLASSIFIER ────────────────────────────────────────────────
 // 量詞頁已換成「量詞進階版」（Shadow DOM 模組，喺檔尾）；舊 Sheet 量詞資料（S.data.classifier）繼續供「量詞配對」遊戲用。
@@ -1104,7 +819,7 @@ function recordScore(){
   renderHistory();
 }
 function renderHistory(){
-  const names={color:'🎨 顏色',time:'⏰ 時間遊戲',tq:'⏰ 時間小測',direction:'🧭 方向遊戲',classifier:'🀄 量詞配對',cd:'🀄 量詞句子遊戲',hb:'🎈 興趣遊戲',bd:'🫀 身體練習',ft:'👨‍👩‍👧‍👦 家庭遊戲',food:'🛒 買餸練習',wx:'🌦 天氣練習',vocab:'🎲 詞彙大雜燴'};
+  const names={color:'🎨 顏色',time:'⏰ 時間遊戲',tq:'⏰ 時間小測',direction:'🧭 方向遊戲',classifier:'🀄 量詞配對',cd:'🀄 量詞句子遊戲',hb:'🎈 興趣遊戲',bd:'🫀 身體練習',ft:'👨‍👩‍👧‍👦 家庭遊戲',vocab:'🎲 詞彙大雜燴',sc:'🔀 重組句子'};
   const recent=S.scoreHistory.slice(-6).reverse();
   if(!recent.length){$('scoreHistory').innerHTML='';return;}
   $('scoreHistory').innerHTML='<div class="sec" style="margin-top:16px">📊 得分紀錄</div>'+recent.map(h=>'<div class="hist-item"><span>'+names[h.game]+'</span><span style="font-family:\'Space Mono\';color:var(--yellow);font-weight:700">'+h.score+'分</span><span style="color:var(--text-muted);font-size:11px">'+h.time+'</span></div>').join('');
