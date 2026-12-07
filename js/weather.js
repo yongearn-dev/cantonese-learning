@@ -1,223 +1,23 @@
-/* ═══ 香港天氣（四季／警告信號／詞彙／對話／練習）═══
-   同 classifier.js 一樣用 Shadow DOM 隔離；需要 #wx-bar、#wx-host（index.html）
-   粵拼：<ruby class="jr"><rt data-j>（同全站引擎一致）；泰文 .thx 跟全站「粵拼／泰文」掣（host 嘅 hide-jy／hide-th）
-   計分：答啱一題 APP_AWARD(10)；完成一輪 APP_LOGHIST(分數,'wx')；console 打 __wxMiss 睇邊啲字冇粵拼 */
-(function(){
+/* ============================================================
+   weather.js — 天氣分頁（#page-weather）
+   - 獨立模組：IIFE ＋ wx- 前綴，唔污染全域（只露出 window.WX）
+   - 粵拼：<ruby class="jr">字<rt data-j="粵拼"></rt></ruby>（用全站樣式同「粵拼」開關）
+   - 泰文：class="thx"，跟全站「泰文」開關
+   - #page-weather 加咗 data-jyr-no：jy-engine 唔會再補粵拼（呢頁所有粵拼都係自帶）
+   - 計分：答啱一題 APP_AWARD(10)（score-bridge.js）
+   - 朗讀：只用粵語 voice（zh-HK > yue-HK > 其他 yue），冇就提示，唔退返普通話
+   - 練習題：問題句入面嘅答案字詞會用 XX 遮住（maskZh／maskTh）
+   ============================================================ */
+(function () {
 'use strict';
-var host=document.getElementById('wx-host');if(!host||!host.attachShadow)return;
-var CSS_TEXT=`*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:host{display:block;color:var(--text);font-family:'Noto Sans TC','Noto Sans Thai',sans-serif;font-size:15px;line-height:1.6;-webkit-text-size-adjust:100%;--bg:#F1F0E4;--surface:#fff;--surface2:#E7E6D6;--border:#D9D6C4;--text:#22261F;--text-sub:#666B5C;--text-muted:#9AA091;--accent:#0E6B57;--accent-bg:#E3EFE9;--yellow:#A9701C;--yellow-bg:#F8EDDA;--green:#1D8A5C;--green-bg:#E6F4EC;--red:#C1402A;--red-bg:#FAEAE4;--radius:12px;--shadow:0 1px 4px rgba(0,0,0,.08);--serif:'Noto Serif TC',serif}
-.page{display:none}.page.act{display:block}
-.sec{font-family:var(--serif);font-size:15px;font-weight:700;margin:22px 0 10px}
-.sec:first-child{margin-top:0}
-.note{font-size:12px;color:var(--text-sub);margin-bottom:12px}
-ruby{margin:0 1px}
-:host(.hide-th) .th{display:none}:host(.hide-jy) .jy{display:none}
-.th{font-family:'Noto Sans Thai';color:var(--text-sub);font-size:12px;margin-top:3px}
-.spk{border:1px solid var(--border);background:var(--surface2);border-radius:7px;padding:2px 9px;font-size:11px;color:var(--text-sub);cursor:pointer;font-family:inherit;flex-shrink:0}
-.spk:hover{border-color:var(--accent);color:var(--accent)}
-.zrow{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}.zrow>.rb{flex:1;min-width:0}
-.hero{position:relative;background:var(--surface);border:1.5px solid var(--border);border-left:5px solid var(--accent);border-radius:4px;padding:20px 18px;margin-bottom:16px;overflow:hidden}
-.hero::before{content:'';position:absolute;top:-30px;right:-30px;width:120px;height:120px;border-radius:50%;background:var(--accent-bg)}
-.hero>*{position:relative}
-.hero-t{font-family:var(--serif);font-size:22px;font-weight:900}
-.hero-th{font-family:'Noto Sans Thai';font-size:13px;color:var(--text-sub)}
-.season-grid{display:grid;grid-template-columns:1fr;gap:12px}
-.s-card{background:var(--surface);border:1.5px solid var(--border);border-top:5px solid;border-radius:var(--radius);padding:14px;box-shadow:var(--shadow)}
-.s-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
-.s-ico{font-size:34px}
-.s-name{font-family:var(--serif);font-size:24px;font-weight:900}
-.s-meta{font-size:12px;color:var(--text-sub)}
-.temp-bar{position:relative;height:10px;border-radius:5px;background:var(--surface2);margin:10px 0 2px}
-.temp-fill{position:absolute;top:0;bottom:0;border-radius:5px}
-.temp-lbl{display:flex;justify-content:space-between;font-family:'Space Mono';font-size:10px;color:var(--text-muted)}
-.s-sent{font-size:17px;margin:12px 0 4px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.chip{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:4px 9px;font-size:13px}
-.chip .th{margin-top:0;font-size:11px}
-.s-lbl{font-size:11px;font-weight:700;color:var(--text-muted);margin-top:10px;letter-spacing:.4px}
-.strip{display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:none;margin-bottom:6px;padding-bottom:4px}
-.bdg{width:44px;height:44px;border-radius:12px;color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Space Mono';font-weight:700;font-size:20px;flex-shrink:0;box-shadow:0 2px 6px rgba(0,0,0,.18)}
-.bdg.round{border-radius:50%}.bdg.sm{font-size:18px}.bdg.emo{font-size:22px}
-.w-card{background:var(--surface);border:1.5px solid var(--border);border-left:5px solid;border-radius:var(--radius);padding:13px 14px;margin-bottom:10px;box-shadow:var(--shadow)}
-.w-head{display:flex;gap:12px;align-items:center;margin-bottom:8px}
-.w-name{font-size:16px;font-weight:700}
-.w-row{margin-top:8px}
-.w-lbl{font-size:10px;font-weight:700;color:var(--text-muted);margin-bottom:2px}
-.w-act{background:var(--accent-bg);border-radius:8px;padding:7px 10px;margin-top:8px}
-.w-extra{font-size:12px;color:var(--text-sub);margin-top:8px;border-top:1px dashed var(--border);padding-top:6px}
-.w-extra .chips{margin-top:4px}
-.box{background:var(--yellow-bg);border:1px solid #ecd8ad;border-radius:var(--radius);padding:12px 14px;margin-bottom:12px}
-.box .th{color:var(--yellow)}
-.sig{display:block;flex-shrink:0;filter:drop-shadow(0 2px 3px rgba(0,0,0,.2))}
-.mini4{display:grid;grid-template-columns:1fr 1fr;gap:2px;flex-shrink:0}
-.mini4 .sig{width:100%;height:auto;filter:none}
-.sig-grid{display:grid;gap:10px;max-width:420px;margin:8px 0 14px}
-.sig-grid.c4{grid-template-columns:repeat(4,1fr)}
-.sig-grid.c3{grid-template-columns:repeat(3,1fr);max-width:330px}
-.sig-grid .sig{width:100%;height:auto}
-.chip.dir{display:flex;align-items:center;gap:8px;padding:4px 10px 4px 4px}
-.w-shape{margin-top:8px}
-.tip-t{font-size:16px;font-weight:700;margin:2px 0 6px}
-.tip-i{display:flex;gap:10px;padding:8px 0;border-top:1px dashed #e2cf9f}
-.tip-n{width:22px;height:22px;border-radius:50%;background:var(--yellow);color:#fff;font:700 12px 'Space Mono',monospace;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:16px}
-.tip-i .rb{font-size:15px}
-.box.tip .th{color:var(--text-sub)}
-.v-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.v-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:9px 11px;box-shadow:var(--shadow);cursor:pointer}
-.v-card:hover{border-color:var(--accent)}
-.v-card .rb{font-size:20px;font-weight:700}
-.v-card .th{font-size:12px}
-.filter-bar{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:12px}
-.f-btn{flex-shrink:0;padding:5px 13px;border-radius:20px;border:1.5px solid var(--border);background:var(--surface);color:var(--text-sub);font-size:12px;cursor:pointer;font-family:inherit;font-weight:500}
-.f-btn.act{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
-.phrase{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:10px 12px;margin-bottom:8px;box-shadow:var(--shadow)}
-.phrase .rb{font-size:17px}
-.dl-title{font-size:16px;font-weight:700;margin-bottom:8px}
-.dl-line{display:flex;gap:10px;margin-bottom:10px}
-.dl-sp{font-size:11px;font-weight:700;color:var(--accent);min-width:22px;padding-top:18px}
-.dl-b{flex:1;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:8px 12px;box-shadow:var(--shadow)}
-.dl-b .rb{font-size:16px}
-.q-hdr{display:flex;justify-content:space-between;margin-bottom:12px}
-.pill{background:var(--yellow-bg);border:1.5px solid #ecd8ad;color:var(--yellow);padding:3px 14px;border-radius:20px;font-weight:700;font-family:'Space Mono';font-size:13px}
-.pill.g{background:var(--surface2);border-color:var(--border);color:var(--text-sub)}
-.q-card{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px;text-align:center;box-shadow:var(--shadow)}
-.q-card .rb{font-size:19px}
-.q-hint{font-size:12px;color:var(--text-sub);margin-bottom:8px}
-.opts{display:grid;grid-template-columns:1fr;gap:8px}
-.opt{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:10px 12px;cursor:pointer;font-family:inherit;text-align:left;color:var(--text);box-shadow:var(--shadow);display:flex;align-items:center;gap:10px}
-.opt:hover{border-color:var(--accent);background:var(--accent-bg)}
-.opt.ok{border-color:var(--green)!important;background:var(--green-bg)!important}
-.opt.bad{border-color:var(--red)!important;background:var(--red-bg)!important}
-.opt.dim{opacity:.4;pointer-events:none}
-.opt .rb{font-size:16px}
-.fb{padding:10px;border-radius:10px;text-align:center;font-weight:700;font-size:13px;border:1.5px solid;margin-top:10px}
-.fb.ok{background:var(--green-bg);color:var(--green);border-color:#bbf7d0}
-.fb.err{background:var(--red-bg);color:var(--red);border-color:#fecaca}
-.btn{background:var(--accent);color:#fff;border:none;border-radius:10px;padding:10px 26px;font-weight:700;cursor:pointer;font-family:inherit;font-size:14px;margin-top:10px}
-.btn.g{background:var(--surface2);color:var(--text)}
-.result{background:var(--surface);border:1.5px solid var(--border);border-radius:20px;padding:30px 20px;text-align:center;box-shadow:var(--shadow)}
-.result .big{font-family:'Space Mono';font-size:34px;font-weight:700;color:var(--accent)}
-.mode-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:13px 14px;display:flex;align-items:center;gap:12px;margin-bottom:8px;cursor:pointer;box-shadow:var(--shadow)}
-.mode-card:hover{border-color:var(--accent)}
-.mode-card .m-ico{font-size:26px}.mode-card .m-t{font-weight:700;font-size:14px}.mode-card .m-s{font-size:12px;color:var(--text-sub)}
-.f-btn.act rt[data-j],.btn rt[data-j]{color:#fff}.btn.g rt[data-j]{color:var(--accent)}
-@media(min-width:900px){.season-grid{grid-template-columns:1fr 1fr}.v-grid{grid-template-columns:repeat(3,1fr)}.opts{grid-template-columns:1fr 1fr}#p-quiz{max-width:680px;margin:0 auto}}
-`;
-var SR=host.attachShadow({mode:'open'});
-var GRAD='<svg width="0" height="0" style="position:absolute" aria-hidden="true" data-jyr-no><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#707070"/><stop offset="1" stop-color="#262626"/></linearGradient></defs></svg>';
-SR.innerHTML='<style>'+CSS_TEXT+'</style>'+GRAD+['season','warn','vocab','talk','quiz'].map(function(p,i){return '<div class="page'+(i?'':' act')+'" id="p-'+p+'"></div>';}).join('');
 
-var $=function(id){return SR.getElementById(id);};
-var HAN=/[㐀-鿿]/,CJK=HAN;
-function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-function esc(s){return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;');}
-function xesc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
-/* ── 語音（同 classifier.js 一樣） ── */
-const Speech={ok:'speechSynthesis' in window,voices:[],
-  init(){if(!this.ok)return;const l=()=>{this.voices=speechSynthesis.getVoices();};l();speechSynthesis.addEventListener('voiceschanged',l);},
-  say(t){if(!this.ok)return;
-    const go=()=>{const u=new SpeechSynthesisUtterance(String(t));
-      const v=this.voices.find(v=>v.lang==='zh-HK')||this.voices.find(v=>/yue/i.test(v.lang))||this.voices.find(v=>v.lang==='zh-TW')||this.voices.find(v=>v.lang.indexOf('zh')===0);
-      if(v)u.voice=v;u.lang=(v&&v.lang)||'zh-HK';u.rate=.85;speechSynthesis.speak(u);};
-    let busy=false;try{busy=speechSynthesis.speaking||speechSynthesis.pending;}catch(e){}
-    if(busy){speechSynthesis.cancel();setTimeout(go,80);}else go();}};
-Speech.init();
-/* ── 粵拼：資料入面嘅「中文＋粵拼」全部學起身，其餘純中文（介面字）靠 autoRuby 配返；仲有漏嘅交俾全站引擎 JYM ── */
-var WD={},CD={},MISS={};
-function L(zh,jy){if(!jy)return;var s=String(jy).match(/[a-z]+[1-6]/g)||[],k=0;
-  if(s.length!==Array.from(zh).filter(function(c){return HAN.test(c);}).length)return;
-  (zh.match(/[㐀-鿿]+/g)||[]).forEach(function(run){var part=s.slice(k,k+run.length);k+=run.length;
-    if(run.length>1&&!WD[run])WD[run]=part;Array.from(run).forEach(function(c,i){if(!CD[c])CD[c]=part[i];});});}
-function rubyRun(r){var out='',i=0,n=r.length;
-  while(i<n){var hit=null,l;for(l=Math.min(14,n-i);l>=2;l--){var w=WD[r.substr(i,l)];if(w){hit=w;break;}}
-    if(hit){for(var k=0;k<l;k++)out+='<ruby class="jr">'+r[i+k]+'<rt data-j="'+hit[k]+'"></rt></ruby>';i+=l;}
-    else{var c=r[i],j=CD[c];if(j)out+='<ruby class="jr">'+c+'<rt data-j="'+j+'"></rt></ruby>';else{out+=c;if(!MISS[c]){MISS[c]=1;}}i++;}}
-  return out;}
-function walkText(root,test,skip,fn){var tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),ns=[],n;while((n=tw.nextNode()))ns.push(n);
-  ns.forEach(function(n){var p=n.parentNode;if(!p||!test.test(n.nodeValue))return;if(p.closest&&p.closest(skip))return;var d=document.createElement('span');d.innerHTML=fn(n.nodeValue);var f=document.createDocumentFragment();while(d.firstChild)f.appendChild(d.firstChild);p.replaceChild(f,n);});}
-function autoRuby(root){walkText(root,/[㐀-鿿]/,'ruby,rt,style,script,svg',function(v){return v.split(/([㐀-鿿]+)/).map(function(x,i){return i%2?rubyRun(x):xesc(x);}).join('');});}
-var THR=/([(（]?[฀-๿](?:[฀-๿​\s\d.,\/'"%+:\-·–]*[฀-๿])?[)）]?)/;
-function tagThai(root){walkText(root,/[฀-๿]/,'.thx,style,script,svg',function(v){return v.split(THR).map(function(x,i){return i%2?'<span class="thx">'+xesc(x)+'</span>':xesc(x);}).join('');});}
-// 粵拼放喺每個字上面（<ruby class="jr"><rt data-j>，同全站引擎一樣）；標點冇粵拼
-function rb(zh,jp){
-  L(zh,String(jp||'').replace(/[,.?!，。？！]/g,' '));
-  const syl=String(jp||'').replace(/[,.?!，。？！]/g,' ').trim().split(/\s+/).filter(Boolean);
-  const n=Array.from(zh).filter(c=>HAN.test(c)).length;
-  if(syl.length!==n){console.warn('[wx rb] 粵拼數量唔對',zh,jp);return '<span class="rb">'+xesc(zh)+'</span>';}
-  let k=0,out='';
-  for(const ch of zh){out+=HAN.test(ch)?'<ruby class="jr">'+ch+'<rt data-j="'+syl[k++]+'"></rt></ruby>':xesc(ch);}
-  return '<span class="rb">'+out+'</span>';
-}
-function th(t){return '<div class="th">'+t+'</div>';}
-function spk(text){if(!Speech.ok)return'';return '<button class="spk" data-t="'+esc(text)+'" onclick="WX.say(this.dataset.t)">▶ 聽</button>';}
-var SUP=[
- ['香港有四季','hoeng1 gong2 jau5 sei3 gwai3'],
- ['香港喺亞熱帶','hoeng1 gong2 hai2 aa3 jit6 daai3'],
- ['夏天又長又熱','haa6 tin1 jau6 coeng4 jau6 jit6'],
- ['冬天好短','dung1 tin1 hou2 dyun2'],
- ['春天同秋天都唔長','ceon1 tin1 tung4 cau1 tin1 dou1 m4 coeng4'],
- ['仲有','zung6 jau5'],
- ['冇雪㗎','mou5 syut3 gaa3'],
- ['溫度係大約數字','wan1 dou6 hai6 daai6 joek3 sou3 zi6'],
- ['每年唔同','mui5 nin4 m4 tung4'],
- ['大約','daai6 joek3'],
- ['常見天氣詞','soeng4 gin3 tin1 hei3 ci4'],
- ['著咩衫','zoek3 me1 saam1'],
- ['帶咩','daai3 me1'],
- ['天氣警告信號','tin1 hei3 ging2 gou3 seon3 hou6'],
- ['天文台會發出唔同嘅警告','tin1 man4 toi4 wui5 faat3 ceot1 m4 tung4 ge3 ging2 gou3'],
- ['最緊要記住','zeoi3 gan2 jiu3 gei3 zyu6'],
- ['八號風球','baat3 hou6 fung1 kau4'],
- ['黑色暴雨','hak1 sik1 bou6 jyu5'],
- ['風球同暴雨嘅符號跟天文台嘅圖案畫','fung1 kau4 tung4 bou6 jyu5 ge3 fu4 hou6 gan1 tin1 man4 toi4 ge3 tou4 on3 waak6'],
- ['掛','gwaa3'],
- ['除風球','ceoi4 fung1 kau4'],
- ['符號形狀','fu4 hou6 jing4 zong6'],
- ['意思','ji3 si1'],
- ['點做','dim2 zou6'],
- ['小提示','siu2 tai4 si6'],
- ['天氣詞彙','tin1 hei3 ci4 wui6'],
- ['撳一下詞語就可以聽發音','gam6 jat1 haa5 ci4 jyu5 zau6 ho2 ji5 teng1 faat3 jam1'],
- ['常用句子','soeng4 jung6 geoi3 zi2'],
- ['聽','teng1'],
- ['天氣','tin1 hei3'],
- ['感覺','gam2 gok3'],
- ['預報','jyu6 bou3'],
- ['用品','jung6 ban2'],
- ['天氣對話','tin1 hei3 deoi3 waa6'],
- ['今日好熱','gam1 jat6 hou2 jit6'],
- ['天氣練習','tin1 hei3 lin6 zaap6'],
- ['揀一個練習','gaan2 jat1 go3 lin6 zaap6'],
- ['每次','mui5 ci3'],
- ['題','tai4'],
- ['睇描述','tai2 miu4 seot6'],
- ['揀信號','gaan2 seon3 hou6'],
- ['見到信號','gin3 dou2 seon3 hou6'],
- ['呢個係邊個季節','ni1 go3 hai6 bin1 go3 gwai3 zit3'],
- ['睇符號','tai2 fu4 hou6'],
- ['認信號','jing6 seon3 hou6'],
- ['呢個警告係咩意思','ni1 go3 ging2 gou3 hai6 me1 ji3 si1'],
- ['見到呢個信號','gin3 dou2 ni1 go3 seon3 hou6'],
- ['應該點做','jing1 goi1 dim2 zou6'],
- ['呢個符號係咩信號','ni1 go3 fu4 hou6 hai6 me1 seon3 hou6'],
- ['完成','jyun4 sing4'],
- ['叻仔','lek1 zai2'],
- ['再玩一次','zoi3 waan2 jat1 ci3'],
- ['揀其他練習','gaan2 kei4 taa1 lin6 zaap6'],
- ['睇成績','tai2 sing4 zik1'],
- ['下一題','haa6 jat1 tai4'],
- ['返回','faan2 wui4'],
- ['啱','ngaam1'],
- ['答案','daap3 on3'],
- ['四季','sei3 gwai3'],
- ['警告信號','ging2 gou3 seon3 hou6'],
- ['詞彙','ci4 wui6'],
- ['對話','deoi3 waa6'],
- ['練習','lin6 zaap6'],
- ['同','tung4']];
+var page = document.getElementById('page-weather');
+var bar  = document.getElementById('wx-bar');
+var host = document.getElementById('wx-host');
+if (!page || !bar || !host) return;
+page.setAttribute('data-jyr-no', '');
 
-/* ═══════════════ DATA（用戶原稿，冇改） ═══════════════ */
+/* ═══════════ 資料（四季／警告信號／詞彙／對話／提示）═══════════ */
 const SEASONS = [
   {id:'spring', ico:'🌸', color:'#C1704F', zh:'春天', jp:'ceon1 tin1', th:'ฤดูใบไม้ผลิ',
    mz:'三月至五月', mj:'saam1 jyut6 zi3 ng5 jyut6', mt:'มีนาคม – พฤษภาคม', lo:17, hi:27,
@@ -340,8 +140,139 @@ const TIP={
   ]
 };
 
-/* ═══════════════ 信號圖 ═══════════════ */
-const SIGS={
+
+/* ═══════════ 介面文字（中文／粵拼／泰文）═══════════ */
+var U = {
+  tab_season:['四季','sei3 gwai3',''],
+  tab_warn:['警告信號','ging2 gou3 seon3 hou6',''],
+  tab_vocab:['詞彙','ci4 wui6',''],
+  tab_talk:['對話','deoi3 waa6',''],
+  tab_quiz:['練習','lin6 zaap6',''],
+
+  s_hero:['香港有四季？','hoeng1 gong2 jau5 sei3 gwai3?','ฮ่องกงมี 4 ฤดูไหม?'],
+  s_hero_p:['香港喺亞熱帶，夏天又長又熱，冬天好短。春天同秋天都唔長，而且冇雪。','hoeng1 gong2 hai2 aa3 jit6 daai3, haa6 tin1 jau6 coeng4 jau6 jit6, dung1 tin1 hou2 dyun2. ceon1 tin1 tung4 cau1 tin1 dou1 m4 coeng4, ji4 ce2 mou5 syut3.','ฮ่องกงอยู่เขตกึ่งร้อน ฤดูร้อนยาวและร้อน ฤดูหนาวสั้น ฤดูใบไม้ผลิและใบไม้ร่วงไม่นาน และไม่มีหิมะ'],
+  s_note:['溫度係大約數字，每年唔同。','wan1 dou6 hai6 daai6 joek3 sou3 zi6, mui5 nin4 m4 tung4.','ตัวเลขอุณหภูมิเป็นค่าประมาณ แต่ละปีไม่เหมือนกัน'],
+  s_about:['大約','daai6 joek3',''],
+  s_words:['常見天氣詞','soeng4 gin3 tin1 hei3 ci4','คำที่พบบ่อย'],
+  s_wear:['著咩衫／帶咩','zoek3 me1 saam1 daai3 me1','ใส่อะไร / พกอะไร'],
+
+  w_hero:['天氣警告信號','tin1 hei3 ging2 gou3 seon3 hou6','สัญญาณเตือนภัยสภาพอากาศ'],
+  w_hero_p1:['天文台會發出唔同嘅警告。最緊要記住：','tin1 man4 toi4 wui5 faat3 ceot1 m4 tung4 ge3 ging2 gou3. zeoi3 gan2 jiu3 gei3 zyu6',''],
+  w_hero_p2:['。','',''],
+  w_hero_th:['','','หอดูดาวฮ่องกงจะประกาศสัญญาณเตือนต่างๆ ที่ต้องจำให้ได้คือ สัญญาณพายุหมายเลข 8 และฝนดำ'],
+  w_and:['同','tung4',''],
+  w_8:['八號風球','baat3 hou6 fung1 kau4',''],
+  w_black:['黑色暴雨','hak1 sik1 bou6 jyu5',''],
+  w_note:['風球同暴雨嘅符號係跟天文台嘅圖案整嘅。','fung1 kau4 tung4 bou6 jyu5 ge3 fu4 hou6 hai6 gan1 tin1 man4 toi4 ge3 tou4 on3 zing2 ge3.','สัญลักษณ์พายุและฝนตกหนักทำตามรูปของหอดูดาวฮ่องกง'],
+  w_hang:['掛／除風球','gwaa3 ceoi4 fung1 kau4','ชู / ยกเลิกสัญญาณพายุ'],
+  w_gwaa:['掛風球','gwaa3 fung1 kau4','ประกาศ/ชูสัญญาณ'],
+  w_ceoi:['除風球','ceoi4 fung1 kau4','ยกเลิกสัญญาณ'],
+  w_sent:['天文台掛咗八號風球。','tin1 man4 toi4 gwaa3 zo2 baat3 hou6 fung1 kau4.','หอดูดาวประกาศสัญญาณพายุหมายเลข 8 แล้ว'],
+  w_mean:['意思','ji3 si1','ความหมาย'],
+  w_do:['點做','dim2 zou6','ควรทำอย่างไร'],
+  w_shape:['符號形狀','fu4 hou6 jing4 zong6','รูปร่างสัญลักษณ์'],
+  w_tip:['小提示','siu2 tai4 si6','เกร็ดความรู้'],
+
+  v_title:['天氣詞彙','tin1 hei3 ci4 wui6','คำศัพท์เกี่ยวกับอากาศ'],
+  v_note:['撳一下詞語就可以聽發音。','gam6 jat1 haa5 ci4 jyu5 zau6 ho2 ji5 teng1 faat3 jam1.','แตะที่คำเพื่อฟังเสียง'],
+  v_phr:['常用句子','soeng4 jung6 geoi3 zi2','ประโยคที่ใช้บ่อย'],
+
+  t_title:['天氣對話','tin1 hei3 deoi3 waa6','บทสนทนาเรื่องอากาศ'],
+
+  q_title:['天氣練習','tin1 hei3 lin6 zaap6','แบบฝึกหัดเรื่องอากาศ'],
+  q_pick:['揀一個練習。','gaan2 jat1 go3 lin6 zaap6.','เลือกแบบฝึกหัด'],
+  m_a:['睇描述，揀信號','tai2 miu4 seot6, gaan2 seon3 hou6','ดูคำอธิบาย เลือกสัญญาณ'],
+  m_b:['見到信號，點做？','gin3 dou3 seon3 hou6, dim2 zou6?','เห็นสัญญาณแล้วควรทำอย่างไร'],
+  m_c:['呢個係邊個季節？','ni1 go3 hai6 bin1 go3 gwai3 zit3?','นี่คือฤดูอะไร'],
+  m_d:['睇符號，認信號','tai2 fu4 hou6, jing6 seon3 hou6','ดูสัญลักษณ์ แล้วบอกว่าเป็นสัญญาณอะไร'],
+  h_a:['呢個警告係咩意思？','ni1 go3 ging2 gou3 hai6 me1 ji3 si1?','ข้อความนี้คือสัญญาณอะไร'],
+  h_b:['見到呢個信號，應該點做？','gin3 dou3 ni1 go3 seon3 hou6, jing1 goi1 dim2 zou6?','เห็นสัญญาณนี้ ควรทำอย่างไร'],
+  h_c:['呢個係邊個季節？','ni1 go3 hai6 bin1 go3 gwai3 zit3?','นี่คือฤดูอะไร'],
+  h_d:['呢個符號係咩信號？','ni1 go3 fu4 hou6 hai6 me1 seon3 hou6?','สัญลักษณ์นี้คือสัญญาณอะไร'],
+  q_next:['下一題 ›','haa6 jat1 tai4','ข้อต่อไป'],
+  q_result:['睇成績','tai2 sing4 zik1','ดูคะแนน'],
+  q_back:['‹ 返回','faan1 wui4','ย้อนกลับ'],
+  q_done:['完成！','jyun4 sing4!','เสร็จแล้ว!'],
+  q_again:['再玩一次','zoi3 waan2 jat1 ci3',''],
+  q_menu:['揀其他練習','gaan2 kei4 taa1 lin6 zaap6',''],
+  q_right:['啱！','ngaam1!','ถูกต้อง!'],
+  q_ans:['答案：','daap3 on3','เฉลย:'],
+  sp:['聽','teng1',''],
+  nov:['⚠️ 你部機好似冇粵語語音，朗讀可能唔準。','nei5 bou6 gei1 hou2 ci5 mou5 jyut6 jyu5 jyu5 jam1, long5 duk6 ho2 nang4 m4 zeon2.','']
+};
+var VCAT_JP = {'天氣':'tin1 hei3','感覺':'gam2 gok3','預報':'jyu6 bou3','用品':'jung6 ban2'};
+var DLG_JP  = {'今日好熱':'gam1 jat6 hou2 jit6','八號風球':'baat3 hou6 fung1 kau4','黑色暴雨':'hak1 sik1 bou6 jyu5'};
+
+/* ═══════════ 小工具 ═══════════ */
+var HAN = /[㐀-鿿]/;
+var HAN_G = /[㐀-鿿]/g;
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function sylOf(jp){ return String(jp||'').replace(/[,.?!，。？！]/g,' ').trim().split(/\s+/).filter(Boolean); }
+// 每個中文字上面一個粵拼（ruby，置中）；標點同英文唔加粵拼
+function rb(zh, jp){
+  var syl = sylOf(jp), k = 0, out = '';
+  Array.from(String(zh)).forEach(function(ch){
+    if (HAN.test(ch)) {
+      var s = syl[k++];
+      out += s ? '<ruby class="jr">'+ch+'<rt data-j="'+esc(s)+'"></rt></ruby>' : esc(ch);
+    } else out += esc(ch);
+  });
+  return '<span class="wx-rb">'+out+'</span>';
+}
+function th(t){ return t ? '<div class="wx-th thx">'+esc(t)+'</div>' : ''; }
+function u(k){ return rb(U[k][0], U[k][1]); }
+function ut(k){ return th(U[k][2]); }
+// 將答案字詞換成 XX，粵拼同步刪走對應音節
+function maskZh(zh, jp, words){
+  var syl = sylOf(jp), out = String(zh);
+  words.forEach(function(w){
+    var i = out.indexOf(w);
+    if (i < 0) return;
+    var before = (out.slice(0,i).match(HAN_G)||[]).length;
+    var n = (w.match(HAN_G)||[]).length;
+    syl.splice(before, n);
+    out = out.slice(0,i) + 'XX' + out.slice(i + w.length);
+  });
+  return { zh: out, jp: syl.join(' ') };
+}
+function maskTh(t, words){
+  words.forEach(function(w){ t = String(t).replace(w, 'XX'); });
+  return t;
+}
+function award(n){ try { if (typeof window.APP_AWARD === 'function') window.APP_AWARD(n); } catch(e){} }
+
+/* ═══════════ 粵語朗讀（只用粵語 voice）═══════════ */
+var HAS_TTS = ('speechSynthesis' in window) && typeof window.SpeechSynthesisUtterance === 'function';
+var voices = [];
+function loadVoices(){ try { voices = speechSynthesis.getVoices() || []; } catch(e){ voices = []; } }
+if (HAS_TTS) { loadVoices(); try { speechSynthesis.addEventListener('voiceschanged', loadVoices); } catch(e){} }
+function pickVoice(){
+  var L = function(v){ return String(v.lang||'').replace('_','-').toLowerCase(); };
+  return voices.filter(function(v){ return L(v)==='zh-hk'; })[0]
+      || voices.filter(function(v){ return L(v)==='yue-hk'; })[0]
+      || voices.filter(function(v){ return L(v).indexOf('yue')===0; })[0]
+      || null;
+}
+function say(text){
+  if (!HAS_TTS) return;
+  var v = pickVoice();
+  if (!v) { var n = $('wx-nov'); if (n) n.style.display = ''; }
+  try { speechSynthesis.cancel(); } catch(e){}
+  setTimeout(function(){
+    var ut_ = new SpeechSynthesisUtterance(text);
+    if (v) { ut_.voice = v; ut_.lang = v.lang; } else { ut_.lang = 'zh-HK'; }
+    ut_.rate = 0.85;
+    speechSynthesis.speak(ut_);
+  }, 80);
+}
+function spk(text){
+  return HAS_TTS ? '<button type="button" class="wx-spk" data-wx="say" data-say="'+esc(text)+'">▶ '+u('sp')+'</button>' : '';
+}
+
+/* ═══════════ 信號符號（跟天文台圖案畫）═══════════ */
+var SIGS = {
  '1':{s:'<rect x="12" y="28" width="40" height="10" rx="1"/><rect x="26" y="38" width="12" height="26" rx="1"/>',n:'1',a:'一號戒備信號'},
  '3':{s:'<rect x="26" y="28" width="12" height="26" rx="1"/><rect x="12" y="54" width="40" height="10" rx="1"/>',n:'3',a:'三號強風信號'},
  '8NE':{s:'<polygon points="32,22 12,42 52,42"/><polygon points="32,44 12,64 52,64"/>',n:'8',l:'NE 東北',a:'八號東北'},
@@ -351,215 +282,289 @@ const SIGS={
  '9':{s:'<polygon points="12,24 52,24 32,44"/><polygon points="32,44 12,64 52,64"/>',n:'9',a:'九號烈風或暴風風力增強信號'},
  '10':{s:'<rect x="9" y="39" width="46" height="12" rx="1"/><rect x="26" y="22" width="12" height="46" rx="1"/>',n:'10',a:'十號颶風信號'}
 };
-const RAIN_LAB={ra:['黃色暴雨','Amber'],rr:['紅色暴雨','Red'],rb:['黑色暴雨','Black']};
-const FF='font-family="Noto Sans TC,sans-serif"';
-// 颱風信號圖：跟天文台符號（T、倒轉T、三角形、沙漏、十字）
-function sigSVG(key,size,bare){
-  const d=SIGS[key];
-  const num=bare?'':'<text x="'+(d.n.length>1?56:60)+'" y="56" font-size="'+(d.n.length>1?26:32)+'" font-weight="900" fill="#333" font-family="Space Mono,monospace">'+d.n+'</text>';
-  const lab=(!bare&&d.l)?'<text x="48" y="86" text-anchor="middle" font-size="11" font-weight="700" fill="#333" '+FF+'>'+d.l+'</text>':'';
-  const sh=bare?'<g transform="translate(16,0)">'+d.s+'</g>':d.s;
-  return '<svg data-jyr-no class="sig" width="'+size+'" height="'+size+'" viewBox="0 0 96 96" role="img" aria-label="'+d.a+'"><rect x="4" y="4" width="88" height="88" rx="16" fill="#fff" stroke="#d9b4ba" stroke-width="2.5"/><g fill="url(#sg)" stroke="#2b2b2b" stroke-width="1" stroke-linejoin="round">'+sh+'</g>'+num+lab+'</svg>';
+var RAIN_LAB = { ra:['黃色暴雨','Amber'], rr:['紅色暴雨','Red'], rb:['黑色暴雨','Black'] };
+var FF = 'font-family="Noto Sans TC,sans-serif"';
+function sigSVG(key, size, bare){
+  var d = SIGS[key];
+  var num = bare ? '' : '<text x="'+(d.n.length>1?56:60)+'" y="56" font-size="'+(d.n.length>1?26:32)+'" font-weight="900" fill="#333" font-family="Space Mono,monospace">'+d.n+'</text>';
+  var lab = (!bare && d.l) ? '<text x="48" y="86" text-anchor="middle" font-size="11" font-weight="700" fill="#333" '+FF+'>'+d.l+'</text>' : '';
+  var sh = bare ? '<g transform="translate(16,0)">'+d.s+'</g>' : d.s;
+  return '<svg class="wx-sig" data-nojy="1" width="'+size+'" height="'+size+'" viewBox="0 0 96 96" role="img" aria-label="'+d.a+'">'
+    +'<rect x="4" y="4" width="88" height="88" rx="16" fill="#fff" stroke="#d9b4ba" stroke-width="2.5"/>'
+    +'<g fill="url(#wx-sg)" stroke="#2b2b2b" stroke-width="1" stroke-linejoin="round">'+sh+'</g>'+num+lab+'</svg>';
 }
-// 暴雨信號圖：雲＋雨點，黑／紅／黃（Amber）
-function rainSVG(color,zh,en,size,bare){
-  let drops='';
-  for(let i=0;i<5;i++){const x=30+i*10;drops+='<line x1="'+x+'" y1="54" x2="'+(x-5)+'" y2="65"/>';}
-  const lab=bare?'':'<text x="48" y="77" text-anchor="middle" font-size="12" font-weight="900" fill="'+color+'" '+FF+'>'+zh+'</text><text x="48" y="85" text-anchor="middle" font-size="7" font-weight="700" fill="'+color+'" '+FF+'>'+en+' Rainstorm</text>';
-  return '<svg data-jyr-no class="sig" width="'+size+'" height="'+size+'" viewBox="0 0 96 96" role="img" aria-label="'+zh+'"><rect x="4" y="4" width="88" height="88" rx="18" fill="'+color+'"/><rect x="9" y="9" width="78" height="78" rx="14" fill="#fff"/>'
-   +'<g'+(bare?' transform="translate(0,8)"':'')+'><g fill="'+color+'"><circle cx="34" cy="38" r="11"/><circle cx="48" cy="30" r="15"/><circle cx="63" cy="39" r="10"/><rect x="24" y="38" width="49" height="12" rx="6"/></g>'
-   +'<g stroke="'+color+'" stroke-width="3.5" stroke-linecap="round">'+drops+'</g></g>'+lab+'</svg>';
+function rainSVG(color, zh, en, size, bare){
+  var drops = '';
+  for (var i=0;i<5;i++){ var x = 30+i*10; drops += '<line x1="'+x+'" y1="54" x2="'+(x-5)+'" y2="65"/>'; }
+  var lab = bare ? '' : '<text x="48" y="77" text-anchor="middle" font-size="12" font-weight="900" fill="'+color+'" '+FF+'>'+zh+'</text>'
+    +'<text x="48" y="85" text-anchor="middle" font-size="7" font-weight="700" fill="'+color+'" '+FF+'>'+en+' Rainstorm</text>';
+  return '<svg class="wx-sig" data-nojy="1" width="'+size+'" height="'+size+'" viewBox="0 0 96 96" role="img" aria-label="'+zh+'">'
+    +'<rect x="4" y="4" width="88" height="88" rx="18" fill="'+color+'"/><rect x="9" y="9" width="78" height="78" rx="14" fill="#fff"/>'
+    +'<g'+(bare?' transform="translate(0,8)"':'')+'><g fill="'+color+'"><circle cx="34" cy="38" r="11"/><circle cx="48" cy="30" r="15"/><circle cx="63" cy="39" r="10"/><rect x="24" y="38" width="49" height="12" rx="6"/></g>'
+    +'<g stroke="'+color+'" stroke-width="3.5" stroke-linecap="round">'+drops+'</g></g>'+lab+'</svg>';
 }
-function badge(w,size,bare){
-  size=size||56;
-  if(w.g==='tc'){
-    if(w.id==='t8') return '<div class="mini4" style="width:'+size+'px">'+['8NE','8NW','8SE','8SW'].map(k=>sigSVG(k,size/2)).join('')+'</div>';
-    return sigSVG(w.bd,size,bare);
+function badge(w, size, bare){
+  size = size || 56;
+  if (w.g === 'tc') {
+    if (w.id === 't8') return '<div class="wx-mini4" style="width:'+size+'px">'+['8NE','8NW','8SE','8SW'].map(function(k){ return sigSVG(k, size/2); }).join('')+'</div>';
+    return sigSVG(w.bd, size, bare);
   }
-  if(w.g==='rain'){const L=RAIN_LAB[w.id];return rainSVG(w.color,L[0],L[1],size,bare);}
-  return '<div class="bdg'+(w.round?' round':'')+(w.emo?' emo':'')+'" style="background:'+w.color+'">'+w.bd+'</div>';
+  if (w.g === 'rain') { var L = RAIN_LAB[w.id]; return rainSVG(w.color, L[0], L[1], size, bare); }
+  return '<div class="wx-bdg'+(w.round?' round':'')+'" style="background:'+w.color+'">'+w.bd+'</div>';
 }
 
-/* ═══════════════ 四季 ═══════════════ */
+/* ═══════════ 四季 ═══════════ */
 function buildSeason(){
-  const MIN=10,MAX=34;
-  const cards=SEASONS.map(s=>{
-    const l=(s.lo-MIN)/(MAX-MIN)*100,r=(s.hi-MIN)/(MAX-MIN)*100;
-    return '<div class="s-card" style="border-top-color:'+s.color+'">'
-     +'<div class="s-head"><div class="s-ico">'+s.ico+'</div><div style="flex:1"><div class="zrow"><div class="s-name">'+rb(s.zh,s.jp)+'</div>'+spk(s.zh)+'</div>'+th(s.th)+'</div></div>'
-     +'<div class="s-meta">'+rb(s.mz,s.mj)+th(s.mt)+'</div>'
-     +'<div class="temp-bar"><div class="temp-fill" style="left:'+l+'%;width:'+(r-l)+'%;background:'+s.color+'"></div></div>'
-     +'<div class="temp-lbl"><span>10°C</span><span style="color:'+s.color+';font-weight:700">大約 '+s.lo+'–'+s.hi+' °C</span><span>34°C</span></div>'
-     +'<div class="s-sent"><div class="zrow">'+rb(s.sz,s.sj)+spk(s.sz)+'</div>'+th(s.st)+'</div>'
-     +'<div class="s-lbl">常見天氣詞</div><div class="chips">'+s.words.map(w=>'<div class="chip">'+rb(w[0],w[1])+th(w[2])+'</div>').join('')+'</div>'
-     +'<div class="s-lbl">著咩衫／帶咩</div><div class="chips">'+s.wear.map(w=>'<div class="chip">'+rb(w[0],w[1])+th(w[2])+'</div>').join('')+'</div>'
+  var MIN = 10, MAX = 34;
+  var cards = SEASONS.map(function(s){
+    var l = (s.lo-MIN)/(MAX-MIN)*100, r = (s.hi-MIN)/(MAX-MIN)*100;
+    var chip = function(w){ return '<div class="wx-chip">'+rb(w[0],w[1])+th(w[2])+'</div>'; };
+    return '<div class="wx-s-card" style="border-top-color:'+s.color+'">'
+     +'<div class="wx-s-head"><div class="wx-s-ico">'+s.ico+'</div><div style="flex:1"><div class="wx-zrow"><div class="wx-s-name">'+rb(s.zh,s.jp)+'</div>'+spk(s.zh)+'</div>'+th(s.th)+'</div></div>'
+     +'<div class="wx-s-meta">'+rb(s.mz,s.mj)+th(s.mt)+'</div>'
+     +'<div class="wx-temp-bar"><div class="wx-temp-fill" style="left:'+l+'%;width:'+(r-l)+'%;background:'+s.color+'"></div></div>'
+     +'<div class="wx-temp-lbl"><span>10°C</span><span style="color:'+s.color+';font-weight:700">'+u('s_about')+' '+s.lo+'–'+s.hi+' °C</span><span>34°C</span></div>'
+     +'<div class="wx-s-sent"><div class="wx-zrow">'+rb(s.sz,s.sj)+spk(s.sz)+'</div>'+th(s.st)+'</div>'
+     +'<div class="wx-s-lbl">'+u('s_words')+'</div><div class="wx-chips">'+s.words.map(chip).join('')+'</div>'
+     +'<div class="wx-s-lbl">'+u('s_wear')+'</div><div class="wx-chips">'+s.wear.map(chip).join('')+'</div>'
      +'</div>';
   }).join('');
-  $('p-season').innerHTML=
-    '<div class="hero"><div class="hero-t">香港有四季？</div><div class="hero-th">ฮ่องกงมี 4 ฤดูไหม?</div>'
-    +'<p style="font-size:13px;margin-top:8px">香港喺亞熱帶，夏天又長又熱，冬天好短。春天同秋天都唔長，仲有，冇雪㗎！</p>'
-    +th('ฮ่องกงอยู่เขตกึ่งร้อน ฤดูร้อนยาวและร้อน ฤดูหนาวสั้น ฤดูใบไม้ผลิและใบไม้ร่วงไม่นาน และไม่มีหิมะ')+'</div>'
-    +'<div class="note">溫度係大約數字，每年唔同。ตัวเลขอุณหภูมิเป็นค่าประมาณ แต่ละปีไม่เหมือนกัน</div>'
-    +'<div class="season-grid">'+cards+'</div>';
+  $('wx-p-season').innerHTML =
+    '<div class="wx-hero"><div class="wx-hero-t">'+u('s_hero')+'</div>'+ut('s_hero')
+    +'<p class="wx-hero-p">'+u('s_hero_p')+'</p>'+ut('s_hero_p')+'</div>'
+    +'<div class="wx-note">'+u('s_note')+ut('s_note')+'</div>'
+    +'<div class="wx-season-grid">'+cards+'</div>';
 }
 
-/* ═══════════════ 警告信號 ═══════════════ */
+/* ═══════════ 警告信號 ═══════════ */
 function warnCard(w){
-  const chips=w.chips?'<div class="chips">'+w.chips.map(c=>'<div class="chip dir">'+sigSVG(c[3],52)+'<div>'+rb(c[0],c[1])+th(c[2])+'</div></div>').join('')+'</div>':'';
-  const extra=w.extra?'<div class="w-extra">'+rb(w.extra,w.ej)+th(w.et)+chips+'</div>':'';
-  return '<div class="w-card" style="border-left-color:'+w.color+'">'
-   +'<div class="w-head">'+badge(w,64)+'<div style="flex:1"><div class="w-name">'+rb(w.nz,w.nj)+'</div>'+th(w.nt)+'</div>'+spk(w.nz)+'</div>'
-   +(w.shz?'<div class="w-row w-shape"><div class="w-lbl">符號形狀</div>'+rb(w.shz,w.shj)+th(w.sht)+'</div>':'')+'<div class="w-row"><div class="w-lbl">意思</div><div class="zrow">'+rb(w.dz,w.dj)+spk(w.dz)+'</div>'+th(w.dt)+'</div>'
-   +'<div class="w-act"><div class="w-lbl">點做</div>'+rb(w.az,w.aj)+th(w.at)+'</div>'
+  var chips = w.chips ? '<div class="wx-chips">'+w.chips.map(function(c){
+    return '<div class="wx-chip wx-dir">'+sigSVG(c[3],52)+'<div>'+rb(c[0],c[1])+th(c[2])+'</div></div>';
+  }).join('')+'</div>' : '';
+  var extra = w.extra ? '<div class="wx-w-extra">'+rb(w.extra,w.ej)+th(w.et)+chips+'</div>' : '';
+  return '<div class="wx-w-card" style="border-left-color:'+w.color+'">'
+   +'<div class="wx-w-head">'+badge(w,64)+'<div style="flex:1"><div class="wx-w-name">'+rb(w.nz,w.nj)+'</div>'+th(w.nt)+'</div>'+spk(w.nz)+'</div>'
+   +(w.shz ? '<div class="wx-w-row wx-w-shape"><div class="wx-w-lbl">'+u('w_shape')+'</div>'+rb(w.shz,w.shj)+th(w.sht)+'</div>' : '')
+   +'<div class="wx-w-row"><div class="wx-w-lbl">'+u('w_mean')+'</div><div class="wx-zrow">'+rb(w.dz,w.dj)+spk(w.dz)+'</div>'+th(w.dt)+'</div>'
+   +'<div class="wx-w-act"><div class="wx-w-lbl">'+u('w_do')+'</div>'+rb(w.az,w.aj)+th(w.at)+'</div>'
    +extra+'</div>';
 }
 function buildWarn(){
-  const tcGrid='<div class="sig-grid c4">'+['1','3','8NE','8NW','8SE','8SW','9','10'].map(k=>sigSVG(k,96)).join('')+'</div>';
-  const tipBox='<div class="box tip"><div class="w-lbl">💡 小提示</div><div class="tip-t">'+rb(TIP.t[0],TIP.t[1])+th(TIP.t[2])+'</div>'
-    +TIP.items.map((it,i)=>'<div class="tip-i"><span class="tip-n">'+(i+1)+'</span><div>'+rb(it[0],it[1])+th(it[2])+'</div></div>').join('')+'</div>';
-  const rainGrid='<div class="sig-grid c3">'+['rb','rr','ra'].map(id=>badge(WARNS.find(x=>x.id===id),96)).join('')+'</div>';
-  let html='<div class="hero"><div class="hero-t">天氣警告信號</div><div class="hero-th">สัญญาณเตือนภัยสภาพอากาศ</div>'
-    +'<p style="font-size:13px;margin-top:8px">天文台會發出唔同嘅警告。最緊要記住：<b>八號風球</b>同<b>黑色暴雨</b>。</p>'
-    +th('หอดูดาวฮ่องกงจะประกาศสัญญาณเตือนต่างๆ ที่ต้องจำให้ได้คือ สัญญาณพายุหมายเลข 8 และฝนดำ')+'</div>';
-  html+='<div class="note">風球同暴雨嘅符號跟天文台嘅圖案畫。สัญลักษณ์พายุและฝนตกหนักวาดตามรูปของหอดูดาวฮ่องกง</div>';
-  html+='<div class="box"><div class="w-lbl">掛／除風球</div>'
-    +'<div class="chips" style="margin-top:2px"><div class="chip">'+rb('掛風球','gwaa3 fung1 kau4')+th('ประกาศ/ชูสัญญาณ')+'</div><div class="chip">'+rb('除風球','ceoi4 fung1 kau4')+th('ยกเลิกสัญญาณ')+'</div></div>'
-    +'<div style="margin-top:8px">'+rb('天文台掛咗八號風球。','tin1 man4 toi4 gwaa3 zo2 baat3 hou6 fung1 kau4.')+th('หอดูดาวประกาศสัญญาณพายุหมายเลข 8 แล้ว')+'</div></div>';
-  Object.keys(WGROUPS).forEach(g=>{
-    const G=WGROUPS[g];
-    html+='<div class="sec">'+rb(G.zh,G.jp)+'</div>'+th(G.th);
-    if(g==='tc')html+=tcGrid+tipBox;
-    if(g==='rain')html+=rainGrid;
-    html+='<div style="margin-top:8px">'+WARNS.filter(w=>w.g===g).map(warnCard).join('')+'</div>';
-  });
-  $('p-warn').innerHTML=html;
-}
-
-/* ═══════════════ 詞彙 ═══════════════ */
-let vocabCat=Object.keys(VOCAB)[0];
-function buildVocab(){
-  const cats=Object.keys(VOCAB);
-  const bar='<div class="filter-bar">'+cats.map(c=>'<button class="f-btn'+(c===vocabCat?' act':'')+'" onclick="WX.cat(\''+c+'\')">'+c+'</button>').join('')+'</div>';
-  const cards='<div class="v-grid">'+VOCAB[vocabCat].map(v=>{
-    return '<div class="v-card" data-t="'+esc(v[0])+'" onclick="WX.say(this.dataset.t)">'+rb(v[0],v[1])+th(v[2])+'</div>';
+  var tcGrid = '<div class="wx-sig-grid c4">'+['1','3','8NE','8NW','8SE','8SW','9','10'].map(function(k){ return sigSVG(k,96); }).join('')+'</div>';
+  var rainGrid = '<div class="wx-sig-grid c3">'+['rb','rr','ra'].map(function(id){
+    return badge(WARNS.filter(function(x){ return x.id===id; })[0], 96);
   }).join('')+'</div>';
-  const phr='<div class="sec">💬 常用句子</div>'+PHRASES.map(p=>'<div class="phrase"><div class="zrow">'+rb(p[0],p[1])+spk(p[0])+'</div>'+th(p[2])+'</div>').join('');
-  $('p-vocab').innerHTML='<div class="sec">📚 天氣詞彙</div><div class="note">撳一下詞語就可以聽發音。แตะที่คำเพื่อฟังเสียง</div>'+bar+cards+phr;
+  var tipBox = '<div class="wx-box wx-tip"><div class="wx-w-lbl">💡 '+u('w_tip')+'</div><div class="wx-tip-t">'+rb(TIP.t[0],TIP.t[1])+th(TIP.t[2])+'</div>'
+    + TIP.items.map(function(it,i){ return '<div class="wx-tip-i"><span class="wx-tip-n">'+(i+1)+'</span><div>'+rb(it[0],it[1])+th(it[2])+'</div></div>'; }).join('')+'</div>';
+  var html = '<div class="wx-hero"><div class="wx-hero-t">'+u('w_hero')+'</div>'+ut('w_hero')
+    +'<p class="wx-hero-p">'+u('w_hero_p1')+'<b>'+u('w_8')+'</b>'+u('w_and')+'<b>'+u('w_black')+'</b>'+u('w_hero_p2')+'</p>'+ut('w_hero_th')+'</div>';
+  html += '<div class="wx-note">'+u('w_note')+ut('w_note')+'</div>';
+  html += '<div class="wx-box"><div class="wx-w-lbl">'+u('w_hang')+'</div>'
+    +'<div class="wx-chips"><div class="wx-chip">'+u('w_gwaa')+ut('w_gwaa')+'</div><div class="wx-chip">'+u('w_ceoi')+ut('w_ceoi')+'</div></div>'
+    +'<div style="margin-top:8px">'+u('w_sent')+ut('w_sent')+'</div></div>';
+  Object.keys(WGROUPS).forEach(function(g){
+    var G = WGROUPS[g];
+    html += '<div class="sec">'+rb(G.zh,G.jp)+'</div>'+th(G.th);
+    if (g==='tc') html += tcGrid + tipBox;
+    if (g==='rain') html += rainGrid;
+    html += '<div style="margin-top:8px">'+WARNS.filter(function(w){ return w.g===g; }).map(warnCard).join('')+'</div>';
+  });
+  $('wx-p-warn').innerHTML = html;
 }
-function setVocabCat(c){vocabCat=c;buildVocab();}
 
-/* ═══════════════ 對話 ═══════════════ */
+/* ═══════════ 詞彙 ═══════════ */
+var vocabCat = Object.keys(VOCAB)[0];
+function buildVocab(){
+  var bar_ = '<div class="filter-bar">'+Object.keys(VOCAB).map(function(c){
+    return '<button type="button" class="f-btn'+(c===vocabCat?' act':'')+'" data-wx="vcat" data-v="'+esc(c)+'">'+rb(c,VCAT_JP[c])+'</button>';
+  }).join('')+'</div>';
+  var cards = '<div class="wx-v-grid">'+VOCAB[vocabCat].map(function(v){
+    return '<div class="wx-v-card" data-wx="say" data-say="'+esc(v[0])+'">'+rb(v[0],v[1])+th(v[2])+'</div>';
+  }).join('')+'</div>';
+  var phr = '<div class="sec">💬 '+u('v_phr')+'</div>'+PHRASES.map(function(p){
+    return '<div class="wx-phrase"><div class="wx-zrow">'+rb(p[0],p[1])+spk(p[0])+'</div>'+th(p[2])+'</div>';
+  }).join('');
+  $('wx-p-vocab').innerHTML = '<div class="sec">📚 '+u('v_title')+'</div><div class="wx-note">'+u('v_note')+ut('v_note')+'</div>'+bar_+cards+phr;
+}
+
+/* ═══════════ 對話 ═══════════ */
 function buildTalk(){
-  $('p-talk').innerHTML='<div class="sec">💬 天氣對話</div>'+DIALOGS.map(d=>
-    '<div style="margin-bottom:22px"><div class="dl-title">'+d.ico+' '+d.t+'</div>'+th(d.thai)+'<div style="margin-top:10px">'
-    +d.lines.map(l=>'<div class="dl-line"><div class="dl-sp">'+l[0]+'</div><div class="dl-b"><div class="zrow">'+rb(l[1],l[2])+spk(l[1])+'</div>'+th(l[3])+'</div></div>').join('')
-    +'</div></div>').join('');
+  $('wx-p-talk').innerHTML = '<div class="sec">💬 '+u('t_title')+'</div>'+DIALOGS.map(function(d){
+    return '<div style="margin-bottom:22px"><div class="wx-dl-title">'+d.ico+' '+rb(d.t,DLG_JP[d.t])+'</div>'+th(d.thai)+'<div style="margin-top:10px">'
+      + d.lines.map(function(l){
+          return '<div class="wx-dl-line"><div class="wx-dl-sp">'+l[0]+'</div><div class="wx-dl-b"><div class="wx-zrow">'+rb(l[1],l[2])+spk(l[1])+'</div>'+th(l[3])+'</div></div>';
+        }).join('')
+      +'</div></div>';
+  }).join('');
 }
 
-/* ═══════════════ 練習 ═══════════════ */
-const SEASON_QS=[
-  ...SEASONS.map(s=>({zh:s.sz,jp:s.sj,th:s.st,a:s.id})),
-  ...SEASONS.map(s=>({zh:s.mz,jp:s.mj,th:s.mt,a:s.id})),
-  {zh:'回南天',jp:'wui4 naam4 tin1',th:'ช่วงอากาศชื้นจัด',a:'spring'},
-  {zh:'大褸',jp:'daai6 lau1',th:'เสื้อโค้ทหนา',a:'winter'},
-  {zh:'短袖',jp:'dyun2 zau6',th:'เสื้อแขนสั้น',a:'summer'},
-  {zh:'冷鋒',jp:'laang5 fung1',th:'แนวปะทะอากาศเย็น',a:'winter'},
+/* ═══════════ 練習 ═══════════ */
+var MODES = [
+  {id:'A', ico:'🔍', k:'m_a'},
+  {id:'B', ico:'🧭', k:'m_b'},
+  {id:'C', ico:'🍃', k:'m_c'},
+  {id:'D', ico:'🔺', k:'m_d'}
 ];
-const MODES=[
-  {id:'A',ico:'🔍',t:'睇描述，揀信號',s:'ดูคำอธิบาย เลือกสัญญาณ'},
-  {id:'B',ico:'🧭',t:'見到信號，點做？',s:'เห็นสัญญาณแล้วควรทำอย่างไร'},
-  {id:'C',ico:'🍃',t:'呢個係邊個季節？',s:'นี่คือฤดูอะไร'},
-  {id:'D',ico:'🔺',t:'睇符號，認信號',s:'ดูสัญลักษณ์ แล้วบอกว่าเป็นสัญญาณอะไร'},
-];
-const QZ={mode:null,qs:[],i:0,score:0,picked:null,done:false};
+// 練習題問題句入面如果直接出現答案，要遮住（XX）：
+//   季節題：句入面嘅季節名（春天／夏天…同泰文季節名）
+//   信號題：九號「增強」、十號「颶風」（只有答案嗰個選項先有呢啲字）
+var MASK_WARN = {
+  t9:  { zh:['增強'],  th:['แรงขึ้นอีก'] },
+  t10: { zh:['颶風'],  th:['เฮอริเคน'] }
+};
+function seasonQs(){
+  var out = [];
+  SEASONS.forEach(function(s){
+    var m = maskZh(s.sz, s.sj, [s.zh]);
+    out.push({ zh:m.zh, jp:m.jp, th:maskTh(s.st, [s.th]), a:s.id, masked:true });   // 例：XX好乾，有冷鋒就會好凍
+    out.push({ zh:s.mz, jp:s.mj, th:s.mt, a:s.id });
+  });
+  out.push({zh:'回南天',jp:'wui4 naam4 tin1',th:'ช่วงอากาศชื้นจัด',a:'spring'});
+  out.push({zh:'大褸',jp:'daai6 lau1',th:'เสื้อโค้ทหนา',a:'winter'});
+  out.push({zh:'短袖',jp:'dyun2 zau6',th:'เสื้อแขนสั้น',a:'summer'});
+  out.push({zh:'冷鋒',jp:'laang5 fung1',th:'แนวปะทะอากาศเย็น',a:'winter'});
+  return out;
+}
 function mkQuestions(mode){
-  const out=[];
-  if(mode==='A'){
-    shuffle(WARNS).slice(0,10).forEach(w=>{
-      const wr=shuffle(WARNS.filter(x=>x.id!==w.id)).slice(0,3);
-      out.push({hint:'呢個警告係咩意思？ — ข้อความนี้คือสัญญาณอะไร',prompt:'<div class="zrow" style="justify-content:center;gap:12px">'+rb(w.dz,w.dj)+spk(w.dz)+'</div>'+th(w.dt),
-        opts:shuffle([w,...wr]).map(x=>({html:rb(x.nz,x.nj),ok:x.id===w.id})),
-        explain:'答案：'+w.nz});
+  var out = [], pool;
+  if (mode === 'A') {
+    shuffle(WARNS).slice(0,10).forEach(function(w){
+      var wr = shuffle(WARNS.filter(function(x){ return x.id!==w.id; })).slice(0,3);
+      var mk = MASK_WARN[w.id];
+      var zh = w.dz, jp = w.dj, tt = w.dt, canSay = true;
+      if (mk) { var m = maskZh(zh, jp, mk.zh); zh = m.zh; jp = m.jp; tt = maskTh(tt, mk.th); canSay = false; }
+      out.push({ hint:'h_a',
+        prompt:'<div class="wx-zrow" style="justify-content:center;gap:12px">'+rb(zh,jp)+(canSay?spk(w.dz):'')+'</div>'+th(tt),
+        opts: shuffle([w].concat(wr)).map(function(x){ return { html:rb(x.nz,x.nj), ok:x.id===w.id }; }),
+        explain: u('q_ans')+rb(w.nz,w.nj) });
     });
-  }else if(mode==='B'){
-    shuffle(WARNS).slice(0,10).forEach(w=>{
-      const seen={};seen[w.az]=1;const wr=[];
-      shuffle(WARNS).forEach(x=>{if(wr.length<3&&!seen[x.az]){seen[x.az]=1;wr.push(x);}});
-      out.push({hint:'見到呢個信號，應該點做？ — เห็นสัญญาณนี้ ควรทำอย่างไร',prompt:'<div style="display:flex;align-items:center;justify-content:center;gap:12px">'+badge(w)+rb(w.nz,w.nj)+'</div>'+th(w.nt),
-        opts:shuffle([w,...wr]).map(x=>({html:'<div>'+rb(x.az,x.aj)+th(x.at)+'</div>',ok:x.az===w.az})),
-        explain:'答案：'+w.az});
+  } else if (mode === 'B') {
+    shuffle(WARNS).slice(0,10).forEach(function(w){
+      var seen = {}; seen[w.az] = 1; var wr = [];
+      shuffle(WARNS).forEach(function(x){ if (wr.length<3 && !seen[x.az]) { seen[x.az]=1; wr.push(x); } });
+      out.push({ hint:'h_b',
+        prompt:'<div style="display:flex;align-items:center;justify-content:center;gap:12px">'+badge(w)+rb(w.nz,w.nj)+'</div>'+th(w.nt),
+        opts: shuffle([w].concat(wr)).map(function(x){ return { html:'<div>'+rb(x.az,x.aj)+th(x.at)+'</div>', ok:x.az===w.az }; }),
+        explain: u('q_ans')+rb(w.az,w.aj) });
     });
-  }else if(mode==='D'){
-    const pool=WARNS.filter(w=>w.g!=='other');
-    shuffle(pool).slice(0,10).forEach(w=>{
-      const wr=shuffle(pool.filter(x=>x.id!==w.id)).slice(0,3);
-      const ico=w.id==='t8'?sigSVG(shuffle(['8NE','8NW','8SE','8SW'])[0],96,true):badge(w,96,true);
-      out.push({hint:'呢個符號係咩信號？ — สัญลักษณ์นี้คือสัญญาณอะไร',prompt:'<div style="display:flex;justify-content:center">'+ico+'</div>',
-        opts:shuffle([w,...wr]).map(x=>({html:'<div>'+rb(x.nz,x.nj)+th(x.nt)+'</div>',ok:x.id===w.id})),
-        explain:'答案：'+w.nz});
+  } else if (mode === 'D') {
+    pool = WARNS.filter(function(w){ return w.g!=='other'; });
+    shuffle(pool).slice(0,10).forEach(function(w){
+      var wr = shuffle(pool.filter(function(x){ return x.id!==w.id; })).slice(0,3);
+      var ico = w.id==='t8' ? sigSVG(shuffle(['8NE','8NW','8SE','8SW'])[0],96,true) : badge(w,96,true);
+      out.push({ hint:'h_d',
+        prompt:'<div style="display:flex;justify-content:center">'+ico+'</div>',
+        opts: shuffle([w].concat(wr)).map(function(x){ return { html:'<div>'+rb(x.nz,x.nj)+th(x.nt)+'</div>', ok:x.id===w.id }; }),
+        explain: u('q_ans')+rb(w.nz,w.nj) });
     });
-  }else{
-    shuffle(SEASON_QS).slice(0,10).forEach(q=>{
-      out.push({hint:'呢個係邊個季節？ — นี่คือฤดูอะไร',prompt:'<div class="zrow" style="justify-content:center;gap:12px">'+rb(q.zh,q.jp)+spk(q.zh)+'</div>'+th(q.th),
-        opts:shuffle(SEASONS).map(s=>({html:'<span style="font-size:22px">'+s.ico+'</span>'+rb(s.zh,s.jp),ok:s.id===q.a})),
-        explain:'答案：'+SEASONS.find(s=>s.id===q.a).zh});
+  } else {
+    shuffle(seasonQs()).slice(0,10).forEach(function(q){
+      var ans = SEASONS.filter(function(s){ return s.id===q.a; })[0];
+      out.push({ hint:'h_c',
+        prompt:'<div class="wx-zrow" style="justify-content:center;gap:12px">'+rb(q.zh,q.jp)+(q.masked?'':spk(q.zh))+'</div>'+th(q.th),
+        opts: shuffle(SEASONS).map(function(s){ return { html:'<span style="font-size:22px">'+s.ico+'</span>'+rb(s.zh,s.jp), ok:s.id===q.a }; }),
+        explain: u('q_ans')+rb(ans.zh,ans.jp) });
     });
   }
   return out;
 }
-function buildQuiz(){
-  if(!QZ.mode){
-    $('p-quiz').innerHTML='<div class="sec">🎮 天氣練習</div><div class="note">揀一個練習，每次 10 題。เลือกแบบฝึกหัด ครั้งละ 10 ข้อ</div>'
-      +MODES.map(m=>'<div class="mode-card" onclick="WX.start(\''+m.id+'\')"><div class="m-ico">'+m.ico+'</div><div><div class="m-t">'+m.t+'</div><div class="m-s">'+m.s+'</div></div></div>').join('');
-    return;
-  }
-  if(QZ.done){
-    $('p-quiz').innerHTML='<div class="result"><div style="font-size:48px">'+(QZ.score>=8?'🎉':QZ.score>=5?'👍':'💪')+'</div><div style="font-family:var(--serif);font-size:20px;font-weight:700;margin:6px 0">完成！</div><div class="big">'+QZ.score+' / '+QZ.qs.length+'</div><div class="th" style="font-size:13px">เก่งมาก! 叻仔！</div>'
-      +'<button class="btn" onclick="WX.start(\''+QZ.mode+'\')">再玩一次</button> <button class="btn g" onclick="WX.menu()">揀其他練習</button></div>';
-    return;
-  }
-  const q=QZ.qs[QZ.i],picked=QZ.picked;
-  const opts=q.opts.map((o,k)=>{
-    let cls='opt';
-    if(picked!==null){cls+=o.ok?' ok':(k===picked?' bad':' dim');}
-    return '<button class="'+cls+'" '+(picked===null?'onclick="WX.pick('+k+')"':'')+'>'+o.html+'</button>';
-  }).join('');
-  let fb='';
-  if(picked!==null){
-    const good=q.opts[picked].ok;
-    fb='<div class="fb '+(good?'ok':'err')+'">'+(good?'✓ 啱！ ถูกต้อง!':'✗ '+q.explain)+'</div><div style="text-align:center"><button class="btn" onclick="WX.next()">'+(QZ.i+1>=QZ.qs.length?'睇成績':'下一題 ›')+'</button></div>';
-  }
-  $('p-quiz').innerHTML='<div class="q-hdr"><span class="pill">★ '+QZ.score*10+'</span><button class="f-btn" onclick="WX.menu()">‹ 返回</button><span class="pill g">'+(QZ.i+1)+' / '+QZ.qs.length+'</span></div>'
-    +'<div class="q-card"><div class="q-hint">'+q.hint+'</div>'+q.prompt+'</div><div class="opts">'+opts+'</div>'+fb;
-}
-function startQuiz(m){QZ.mode=m;QZ.qs=mkQuestions(m);QZ.i=0;QZ.score=0;QZ.picked=null;QZ.done=false;buildQuiz();}
-function quizMenu(){QZ.mode=null;try{speechSynthesis.cancel();}catch(e){}buildQuiz();}
-function pickOpt(k){if(QZ.picked!==null)return;QZ.picked=k;if(QZ.qs[QZ.i].opts[k].ok){QZ.score++;try{window.APP_AWARD(10);}catch(e){}}buildQuiz();}
-function nextQ(){if(QZ.i+1>=QZ.qs.length){QZ.done=true;try{window.APP_LOGHIST(QZ.score*10,'wx');}catch(e){}}else{QZ.i++;QZ.picked=null;}buildQuiz();}
 
-/* ═══════════════ 分頁（分頁列喺 shadow 外面，同其他模組一樣）═══════════════ */
-const barEl=document.getElementById('wx-bar'),TABS=[['season','🍃 四季'],['warn','🚩 警告信號'],['vocab','📚 詞彙'],['talk','💬 對話'],['quiz','🎮 練習']];
-let cur='season';
-function setSub(p){cur=p;
-  barEl.innerHTML=TABS.map(t=>'<button class="tm-tab'+(t[0]===cur?' act':'')+'" type="button" data-ct="'+t[0]+'">'+t[1]+'</button>').join('');
-  autoRuby(barEl);
-  TABS.forEach(t=>{$('p-'+t[0]).classList.toggle('act',t[0]===cur);});
-  try{window.scrollTo(0,0);}catch(e){}}
-barEl.addEventListener('click',e=>{const b=e.target.closest('[data-ct]');if(b)setSub(b.dataset.ct);});
-window.WX={say:t=>Speech.say(t),cat:setVocabCat,start:startQuiz,menu:quizMenu,pick:pickOpt,next:nextQ};
-window.wxShow=function(){setSub(cur);};
-window.wxLeave=function(){try{speechSynthesis.cancel();}catch(e){}};
-/* ── 起動 ── */
-SUP.forEach(a=>L(a[0],a[1]));
-[SEASONS.map(s=>[[s.zh,s.jp],[s.mz,s.mj],[s.sz,s.sj]].concat(s.words.map(w=>[w[0],w[1]])).concat(s.wear.map(w=>[w[0],w[1]]))),
- WARNS.map(w=>[[w.nz,w.nj],[w.dz,w.dj],[w.az,w.aj],w.shz?[w.shz,w.shj]:null,w.extra?[w.extra,w.ej]:null].concat((w.chips||[]).map(c=>[c[0],c[1]]))),
- Object.keys(WGROUPS).map(g=>[[WGROUPS[g].zh,WGROUPS[g].jp]]),
- Object.keys(VOCAB).map(c=>VOCAB[c].map(v=>[v[0],v[1]])),PHRASES.map(p=>[p[0],p[1]]),DIALOGS.map(d=>d.lines.map(l=>[l[1],l[2]])),
- [TIP.t,[TIP.t[0],TIP.t[1]]].slice(1).concat(TIP.items.map(i=>[i[0],i[1]]))
-].forEach(function f(x){if(Array.isArray(x)&&typeof x[0]==='string'&&typeof x[1]==='string')L(x[0],x[1]);else if(Array.isArray(x))x.forEach(f);});
-buildSeason();buildWarn();buildVocab();buildTalk();buildQuiz();setSub('season');
-var busy=false;function pass(){if(busy)return;busy=true;try{tagThai(SR);autoRuby(SR);}finally{busy=false;}}
-var mo=new MutationObserver(function(){mo.disconnect();pass();mo.observe(SR,{childList:true,subtree:true});});
-pass();mo.observe(SR,{childList:true,subtree:true});
-window.__wxMiss=MISS;
+var QZ = { mode:null, qs:[], i:0, score:0, picked:null, done:false };
+function buildQuiz(){
+  var el = $('wx-p-quiz');
+  if (!QZ.mode) {
+    el.innerHTML = '<div class="sec">🎮 '+u('q_title')+'</div><div class="wx-note">'+u('q_pick')+ut('q_pick')+'</div>'
+      + MODES.map(function(m){
+          return '<div class="wx-mode-card" data-wx="mode" data-v="'+m.id+'"><div class="wx-m-ico">'+m.ico+'</div><div><div class="wx-m-t">'+u(m.k)+'</div>'+ut(m.k)+'</div></div>';
+        }).join('');
+    return;
+  }
+  if (QZ.done) {
+    var n = QZ.qs.length;
+    el.innerHTML = '<div class="result-card"><div class="result-emoji">'+(QZ.score>=8?'🎉':QZ.score>=5?'👍':'💪')+'</div>'
+      +'<div class="result-title">'+u('q_done')+'</div><div class="result-score">'+QZ.score+' / '+n+'</div>'
+      +'<div class="result-thai thx">เก่งมาก!</div>'
+      +'<button type="button" class="retry-btn" data-wx="retry">'+u('q_again')+'</button>'
+      +'<button type="button" class="f-btn" data-wx="menu">'+u('q_menu')+'</button></div>';
+    return;
+  }
+  var q = QZ.qs[QZ.i], picked = QZ.picked;
+  var opts = q.opts.map(function(o,k){
+    var cls = 'wx-opt';
+    if (picked !== null) cls += o.ok ? ' ok' : (k===picked ? ' bad' : ' dim');
+    return '<button type="button" class="'+cls+'" '+(picked===null?'data-wx="opt" data-v="'+k+'"':'')+'>'+o.html+'</button>';
+  }).join('');
+  var fb = '';
+  if (picked !== null) {
+    var good = q.opts[picked].ok;
+    fb = '<div class="fb '+(good?'ok':'err')+'">'+(good?'✓ '+u('q_right'):'✗ '+q.explain)+'</div>'
+      +'<div style="text-align:center"><button type="button" class="retry-btn" data-wx="next">'+(QZ.i+1>=QZ.qs.length?u('q_result'):u('q_next'))+'</button></div>';
+  }
+  el.innerHTML = '<div class="wx-q-hdr"><span class="score-pill">★ '+QZ.score*10+'</span><button type="button" class="f-btn" data-wx="menu">'+u('q_back')+'</button><span class="round-pill">'+(QZ.i+1)+' / '+QZ.qs.length+'</span></div>'
+    +'<div class="wx-q-card"><div class="wx-q-hint">'+u(q.hint)+ut(q.hint)+'</div>'+q.prompt+'</div><div class="wx-opts">'+opts+'</div>'+fb;
+}
+
+/* ═══════════ 分頁／事件 ═══════════ */
+var TABS = ['season','warn','vocab','talk','quiz'];
+var ICON = { season:'🍃', warn:'🚩', vocab:'📚', talk:'💬', quiz:'🎮' };
+var curTab = 'season';
+function showTab(id){
+  curTab = id;
+  Array.prototype.forEach.call(bar.querySelectorAll('.tm-tab'), function(b){ b.classList.toggle('act', b.getAttribute('data-v')===id); });
+  Array.prototype.forEach.call(host.querySelectorAll('.wx-pane'), function(p){ p.style.display = (p.id==='wx-p-'+id) ? '' : 'none'; });
+}
+function init(){
+  host.innerHTML =
+    '<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="wx-sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#707070"/><stop offset="1" stop-color="#262626"/></linearGradient></defs></svg>'
+    +'<div id="wx-nov" class="wx-nov" data-nojy="1" style="display:none">'+u('nov')+'</div>'
+    + TABS.map(function(t){ return '<div class="wx-pane" id="wx-p-'+t+'"></div>'; }).join('');
+  bar.innerHTML = TABS.map(function(t){
+    return '<button type="button" class="tm-tab" data-wx="tab" data-v="'+t+'">'+ICON[t]+' '+u('tab_'+t)+'</button>';
+  }).join('');
+  buildSeason(); buildWarn(); buildVocab(); buildTalk(); buildQuiz();
+  showTab('season');
+}
+
+page.addEventListener('click', function(e){
+  var t = e.target.closest ? e.target.closest('[data-wx]') : null;
+  if (!t || !page.contains(t)) return;
+  var a = t.getAttribute('data-wx'), v = t.getAttribute('data-v');
+  if (a === 'tab') showTab(v);
+  else if (a === 'say') say(t.getAttribute('data-say'));
+  else if (a === 'vcat') { vocabCat = v; buildVocab(); }
+  else if (a === 'mode' || a === 'retry') {
+    QZ.mode = (a==='retry') ? QZ.mode : v; QZ.qs = mkQuestions(QZ.mode); QZ.i = 0; QZ.score = 0; QZ.picked = null; QZ.done = false; buildQuiz();
+  }
+  else if (a === 'menu') { QZ.mode = null; if (HAS_TTS) { try { speechSynthesis.cancel(); } catch(err){} } buildQuiz(); }
+  else if (a === 'opt') {
+    if (QZ.picked !== null) return;
+    QZ.picked = +v;
+    if (QZ.qs[QZ.i].opts[QZ.picked].ok) { QZ.score++; award(10); }
+    buildQuiz();
+  }
+  else if (a === 'next') {
+    if (QZ.i + 1 >= QZ.qs.length) QZ.done = true; else { QZ.i++; QZ.picked = null; }
+    buildQuiz();
+  }
+});
+
+// 切去其他分頁就停咗朗讀
+var tabBar = $('tabBar');
+if (tabBar) tabBar.addEventListener('click', function(){ if (HAS_TTS) { try { speechSynthesis.cancel(); } catch(err){} } });
+
+// 後備：如果 app.js 嘅分頁切換唔識「weather」，呢度補返（只喺 app.js 冇處理時先行）
+var wxBtn = document.querySelector('.tab-btn[data-tab="weather"]');
+if (wxBtn) wxBtn.addEventListener('click', function(){
+  setTimeout(function(){
+    if (page.classList.contains('act')) return;
+    Array.prototype.forEach.call(document.querySelectorAll('.page'), function(p){ p.classList.remove('act'); });
+    Array.prototype.forEach.call(document.querySelectorAll('.tab-btn'), function(b){ b.classList.remove('act'); });
+    var ls = $('loadingScreen'); if (ls) ls.style.display = 'none';
+    page.classList.add('act'); wxBtn.classList.add('act');
+    window.scrollTo(0, 0);
+  }, 0);
+});
+
+init();
+window.WX = { show: function(){ showTab(curTab); } };
 })();

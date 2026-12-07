@@ -1,0 +1,108 @@
+/* weather.css — 天氣分頁（#page-weather）
+   全部 class 用 wx- 前綴；其他（.tm-bar／.tm-tab／.sec／.f-btn／.filter-bar／.score-pill／.round-pill／
+   .fb／.result-card／.retry-btn）沿用 index.html 全域樣式。
+   粵拼（ruby.jr／rt[data-j]）同「粵拼／泰文」開關用全站規則，呢度唔再重複。 */
+
+@media (min-width:720px){ #page-weather{max-width:860px;margin-left:auto;margin-right:auto} }
+@media (min-width:1100px){ #page-weather{max-width:980px} }
+
+#page-weather .wx-rb{line-height:1.5}
+#page-weather .wx-th{font-family:var(--f-th,'Noto Sans Thai',sans-serif);color:var(--text-sub);font-size:12px;margin-top:3px;line-height:1.5}
+#page-weather .wx-note{font-size:12px;color:var(--text-sub);margin-bottom:12px}
+#page-weather .wx-nov{background:var(--yellow-bg);border:1px solid #fde68a;border-radius:8px;padding:8px 12px;font-size:12px;color:var(--yellow);margin-bottom:12px}
+#page-weather .wx-zrow{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+#page-weather .wx-zrow>.wx-rb,#page-weather .wx-zrow>.wx-s-name{min-width:0}
+#page-weather .wx-spk{flex-shrink:0;border:1px solid var(--border);background:var(--surface2);border-radius:7px;padding:2px 9px;font-size:11px;color:var(--text-sub);cursor:pointer;font-family:inherit}
+#page-weather .wx-spk:hover{border-color:var(--accent);color:var(--accent)}
+
+/* hero／提示盒 */
+#page-weather .wx-hero{position:relative;background:var(--surface);border:1.5px solid var(--border);border-left:5px solid var(--accent);border-radius:4px;padding:20px 18px;margin-bottom:16px;overflow:hidden}
+#page-weather .wx-hero::before{content:'';position:absolute;top:-30px;right:-30px;width:120px;height:120px;border-radius:50%;background:var(--accent-bg)}
+#page-weather .wx-hero>*{position:relative}
+#page-weather .wx-hero-t{font-family:var(--serif);font-size:22px;font-weight:900}
+#page-weather .wx-hero-p{font-size:14px;margin-top:8px}
+#page-weather .wx-box{background:var(--yellow-bg);border:1px solid #ecd8ad;border-radius:var(--radius);padding:12px 14px;margin-bottom:12px}
+#page-weather .wx-box .wx-th{color:var(--text-sub)}
+#page-weather .wx-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#page-weather .wx-chip{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:4px 9px;font-size:13px}
+#page-weather .wx-chip .wx-th{margin-top:0;font-size:11px}
+#page-weather .wx-chip.wx-dir{display:flex;align-items:center;gap:8px;padding:4px 10px 4px 4px}
+#page-weather .wx-tip-t{font-size:16px;font-weight:700;margin:2px 0 6px}
+#page-weather .wx-tip-i{display:flex;gap:10px;padding:8px 0;border-top:1px dashed #e2cf9f}
+#page-weather .wx-tip-n{width:22px;height:22px;border-radius:50%;background:var(--yellow);color:#fff;font:700 12px 'Space Mono',monospace;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:16px}
+#page-weather .wx-tip-i .wx-rb{font-size:15px}
+
+/* 四季 */
+#page-weather .wx-season-grid{display:grid;grid-template-columns:1fr;gap:12px}
+#page-weather .wx-s-card{background:var(--surface);border:1.5px solid var(--border);border-top:5px solid;border-radius:var(--radius);padding:14px;box-shadow:var(--shadow)}
+#page-weather .wx-s-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+#page-weather .wx-s-ico{font-size:34px}
+#page-weather .wx-s-name{font-family:var(--serif);font-size:24px;font-weight:900}
+#page-weather .wx-s-meta{font-size:12px;color:var(--text-sub)}
+#page-weather .wx-temp-bar{position:relative;height:10px;border-radius:5px;background:var(--surface2);margin:10px 0 2px}
+#page-weather .wx-temp-fill{position:absolute;top:0;bottom:0;border-radius:5px}
+#page-weather .wx-temp-lbl{display:flex;justify-content:space-between;font-family:'Space Mono',monospace;font-size:10px;color:var(--text-muted)}
+#page-weather .wx-s-sent{font-size:17px;margin:12px 0 4px}
+#page-weather .wx-s-lbl{font-size:11px;font-weight:700;color:var(--text-muted);margin-top:10px;letter-spacing:.4px}
+
+/* 信號符號 */
+#page-weather .wx-sig{display:block;flex-shrink:0;filter:drop-shadow(0 2px 3px rgba(0,0,0,.2))}
+#page-weather .wx-mini4{display:grid;grid-template-columns:1fr 1fr;gap:2px;flex-shrink:0}
+#page-weather .wx-mini4 .wx-sig{width:100%;height:auto;filter:none}
+#page-weather .wx-sig-grid{display:grid;gap:10px;max-width:420px;margin:8px 0 14px}
+#page-weather .wx-sig-grid.c4{grid-template-columns:repeat(4,1fr)}
+#page-weather .wx-sig-grid.c3{grid-template-columns:repeat(3,1fr);max-width:330px}
+#page-weather .wx-sig-grid .wx-sig{width:100%;height:auto}
+#page-weather .wx-bdg{width:44px;height:44px;border-radius:12px;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+#page-weather .wx-bdg.round{border-radius:50%}
+
+/* 警告卡 */
+#page-weather .wx-w-card{background:var(--surface);border:1.5px solid var(--border);border-left:5px solid;border-radius:var(--radius);padding:13px 14px;margin-bottom:10px;box-shadow:var(--shadow)}
+#page-weather .wx-w-head{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+#page-weather .wx-w-name{font-size:16px;font-weight:700}
+#page-weather .wx-w-row{margin-top:8px}
+#page-weather .wx-w-shape{margin-top:8px}
+#page-weather .wx-w-lbl{font-size:10px;font-weight:700;color:var(--text-muted);margin-bottom:2px}
+#page-weather .wx-w-act{background:var(--accent-bg);border-radius:8px;padding:7px 10px;margin-top:8px}
+#page-weather .wx-w-extra{font-size:12px;color:var(--text-sub);margin-top:8px;border-top:1px dashed var(--border);padding-top:6px}
+
+/* 詞彙／對話 */
+#page-weather .wx-v-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#page-weather .wx-v-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:9px 11px;box-shadow:var(--shadow);cursor:pointer}
+#page-weather .wx-v-card:hover{border-color:var(--accent)}
+#page-weather .wx-v-card .wx-rb{font-size:20px;font-weight:700}
+#page-weather .wx-v-card .wx-th{font-size:12px}
+#page-weather .wx-phrase{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:10px 12px;margin-bottom:8px;box-shadow:var(--shadow)}
+#page-weather .wx-phrase .wx-rb{font-size:17px}
+#page-weather .wx-dl-title{font-size:16px;font-weight:700;margin-bottom:2px}
+#page-weather .wx-dl-line{display:flex;gap:10px;margin-bottom:10px}
+#page-weather .wx-dl-sp{font-size:11px;font-weight:700;color:var(--accent);min-width:22px;padding-top:18px}
+#page-weather .wx-dl-b{flex:1;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:8px 12px;box-shadow:var(--shadow)}
+#page-weather .wx-dl-b .wx-rb{font-size:16px}
+
+/* 練習 */
+#page-weather .wx-q-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+#page-weather .wx-q-card{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px;text-align:center;box-shadow:var(--shadow)}
+#page-weather .wx-q-card .wx-rb{font-size:19px}
+#page-weather .wx-q-hint{font-size:12px;color:var(--text-sub);margin-bottom:8px}
+#page-weather .wx-opts{display:grid;grid-template-columns:1fr;gap:8px}
+#page-weather .wx-opt{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:10px 12px;cursor:pointer;font-family:inherit;text-align:left;color:var(--text);box-shadow:var(--shadow);display:flex;align-items:center;gap:10px}
+#page-weather .wx-opt:hover{border-color:var(--accent);background:var(--accent-bg)}
+#page-weather .wx-opt.ok{border-color:var(--green)!important;background:var(--green-bg)!important}
+#page-weather .wx-opt.bad{border-color:var(--red)!important;background:var(--red-bg)!important}
+#page-weather .wx-opt.dim{opacity:.4;pointer-events:none}
+#page-weather .wx-opt .wx-rb{font-size:16px}
+#page-weather .fb{margin-top:10px}
+#page-weather .retry-btn{margin:10px 6px 0}
+#page-weather .wx-mode-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:13px 14px;display:flex;align-items:center;gap:12px;margin-bottom:8px;cursor:pointer;box-shadow:var(--shadow)}
+#page-weather .wx-mode-card:hover{border-color:var(--accent)}
+#page-weather .wx-m-ico{font-size:26px}
+#page-weather .wx-m-t{font-weight:700;font-size:14px}
+
+@media (min-width:720px){
+  #page-weather .wx-season-grid{grid-template-columns:1fr 1fr}
+  #page-weather .wx-v-grid{grid-template-columns:repeat(3,1fr)}
+  #page-weather .wx-opts{grid-template-columns:1fr 1fr}
+  #page-weather .wx-q-hdr,#page-weather .wx-q-card,#page-weather .wx-opts,#page-weather .wx-mode-card{max-width:680px;margin-left:auto;margin-right:auto}
+  #page-weather .wx-mode-card{margin-bottom:8px}
+}

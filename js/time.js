@@ -124,8 +124,8 @@ const SENS=[
 const SGROUP=[['all','全部'],['basic','📌 基本'],['care','👵 照顧'],['near','⏳ 快到／搭'],['late','🏃 早遲／長度']];
 
 // ═════════ 狀態 ═════════
-const T={tab:'per',per:null,ws:{h24:7,m:15},eg:'all',sg:'all',showJ:true,showTh:true};
-const TABS=[['dian','🧠 點·鐘·時間'],['per','🌅 一日時段'],['hour','🕘 點鐘'],['zi','🔢 字·搭'],['near','📍 近似講法'],['sen','💬 句子'],['dur','⏳ 時長'],['date','📅 日期星期'],['nan','👵 婆婆日程'],['dq','🎯 點/鐘小測'],['quiz','📝 小測'],['game','🎮 時間遊戲']];
+const T={tab:'per',per:null,glv:1,ws:{h24:7,m:15,fine:false},eg:'all',sg:'all',showJ:true,showTh:true};
+const TABS=[['dian','🧠 點·鐘·時間'],['per','🌅 一日時段'],['hour','🕘 點鐘'],['zi','🔢 字·搭'],['near','📍 近似講法'],['sen','💬 句子'],['dur','⏳ 時長'],['date','📅 日期星期'],['nan','👵 婆婆日程'],['game','🎮 時間遊戲 · 小測']];
 
 // ═════════ 時鐘 SVG ═════════
 function clockSVG(h,m,sz){
@@ -135,9 +135,11 @@ function clockSVG(h,m,sz){
   for(let i=0;i<12;i++){
     const a=(i*30-90)*Math.PI/180;
     t+='<line x1="'+(50+42*Math.cos(a)).toFixed(1)+'" y1="'+(50+42*Math.sin(a)).toFixed(1)+'" x2="'+(50+37*Math.cos(a)).toFixed(1)+'" y2="'+(50+37*Math.sin(a)).toFixed(1)+'" stroke="#9ca3a0" stroke-width="2"/>';
-    if(sz==='big'){const n=i===0?12:i;nums+='<text x="'+(50+30*Math.cos(a)).toFixed(1)+'" y="'+(50+30*Math.sin(a)+3.2).toFixed(1)+'" font-size="9" text-anchor="middle" font-family="Nunito" font-weight="900" fill="#666B5C">'+n+'</text>';}
+    if(sz==='big'||sz==='ws'){const n=i===0?12:i;nums+='<text x="'+(50+30*Math.cos(a)).toFixed(1)+'" y="'+(50+30*Math.sin(a)+3.2).toFixed(1)+'" font-size="9" text-anchor="middle" font-family="Nunito" font-weight="900" fill="#666B5C">'+n+'</text>';}
   }
-  return '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#e2e0d8" stroke-width="2"/>'+t+nums+hand(ha,sz==='big'?20:22,4.5,'#22261F')+hand(ma,sz==='big'?32:33,3,'#0E6B57')+'<circle cx="50" cy="50" r="3.2" fill="#0E6B57"/></svg>';
+  if(sz==='ws'){for(let i=0;i<60;i++){if(i%5===0)continue;const a=(i*6-90)*Math.PI/180;t+='<line x1="'+(50+43.5*Math.cos(a)).toFixed(1)+'" y1="'+(50+43.5*Math.sin(a)).toFixed(1)+'" x2="'+(50+41.5*Math.cos(a)).toFixed(1)+'" y2="'+(50+41.5*Math.sin(a)).toFixed(1)+'" stroke="#c4c8bd" stroke-width="0.8"/>';}}
+  const bg=(sz==='big'||sz==='ws');
+  return '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#e2e0d8" stroke-width="2"/>'+t+nums+hand(ha,bg?20:22,4.5,'#22261F')+hand(ma,bg?32:33,3,'#0E6B57')+'<circle cx="50" cy="50" r="3.2" fill="#0E6B57"/></svg>';
 }
 
 // ═════════ 各頁 ═════════
@@ -197,30 +199,44 @@ function viewZi(){
 function wsHTML(){
   return '<div class="card"><div class="clk-wrap"><div class="clk-big" id="wsClock"></div><div style="text-align:center"><div class="digital" id="wsDig"></div><div class="q-per" id="wsPer" style="margin-top:8px"></div><div class="th" id="wsTh"></div></div></div>'
    +'<div class="slider-row"><label>鐘點</label><input type="range" id="sH" min="0" max="23" step="1" value="'+T.ws.h24+'"><span class="val" id="vH"></span></div>'
-   +'<div class="slider-row"><label>分鐘</label><input type="range" id="sM" min="0" max="55" step="5" value="'+T.ws.m+'"><span class="val" id="vM"></span></div></div>'
+   +'<div class="slider-row"><label>分鐘</label><input type="range" id="sM" min="0" max="'+(T.ws.fine?59:55)+'" step="'+(T.ws.fine?1:5)+'" value="'+T.ws.m+'"><span class="val" id="vM"></span></div>'
+   +'<div class="sw-row" id="wsFineRow"><button type="button" class="sw" id="wsFine" role="switch" aria-checked="'+(T.ws.fine?'true':'false')+'" aria-label="細調 ±1 分鐘"></button><span class="sw-lab">細調：每次 ±1 分鐘 <span class="th">· ปรับทีละ 1 นาที</span></span></div></div>'
    +'<div class="card" id="wsOut"></div>';
 }
 function wsUpdate(){
-  const h24=T.ws.h24,m=T.ws.m,h=h12of(h24),pre=perPrefix(h24);
-  $('wsClock').innerHTML=clockSVG(h,m,'big');
+  const h24=T.ws.h24,m=T.ws.m,h=h12of(h24),pre=perPrefix(h24),five=(m%5===0);
+  $('wsClock').innerHTML=clockSVG(h,m,'ws');
   $('wsDig').textContent=pad2(h24)+':'+pad2(m);
   $('wsPer').textContent=pre.c+' '+pre.j;
   $('wsTh').textContent=thaiTime(h24,m);
   $('vH').textContent=pre.c+h+'點';$('vM').textContent=m+' 分';
   const rows=[];const add=(k,chip,c,j,th)=>rows.push('<div class="row-x"><span class="chip k'+k+'">'+chip+'</span><div class="mid"><div class="jy">'+pre.j+' '+j+'</div><div class="cc">'+pre.c+c+'</div>'+(th?'<div class="th">'+th+'</div>':'')+'</div>'+spk(pre.c+c)+'</div>');
-  const z=ziP(h,m);
-  add(1,m===0?'正點':m===30?'半':'字',z.c,z.j,'');
+  const nh=hourP(nextH(h)),bh=hourP(h);
+  if(five){                                   // 5 分鐘嘅倍數：有「個字」講法
+    const z=ziP(h,m);
+    add(1,m===0?'正點':m===30?'半':'字',z.c,z.j,'');
+  }else{                                      // ±1 分鐘細調：冇「個字」，搵最近嘅字 ＋「左右」
+    const r=Math.round(m/5)*5;
+    if(r<60){
+      if(r===0)add(1,'大約',bh.c+'左右',bh.j+' zo2 jau6','最近嘅整點');
+      else{const rz=ziP(h,r);add(1,'大約',rz.c+'左右',rz.j+' zo2 jau6','最近嘅「字」（'+r+' 分）');}
+    }
+  }
   if(m>0&&m!==30){const mp=minP(h,m);add(2,'分鐘',mp.c,mp.j,'');}
-  if(m>=5&&m<=25){const d=daP(h,m);add(2,'搭',d.c,d.j,'分針疊住 '+(m/5)+' 字');}
+  if(five&&m>=5&&m<=25){const d=daP(h,m);add(2,'搭',d.c,d.j,'分針疊住 '+(m/5)+' 字');}
   if(m===15||m===45){const b=hourP(h);add(2,'一刻',b.c+(m===15?'一刻':'三刻'),b.j+(m===15?' jat1 hak1':' saam1 hak1'),'一刻 = 15 分鐘');}
-  const nh=hourP(nextH(h));
-  if(m>=45){const n=(60-m)/5;
-    add(3,'差','差'+H[n][0]+'個字'+nh.c,'caa1 '+H[n][1]+' go3 zi6 '+nh.j,'');
-    add(3,'仲有','仲有'+H[n][0]+'個字就'+nh.c,'zung6 jau5 '+H[n][1]+' go3 zi6 zau6 '+nh.j,'還有 '+(60-m)+' 分鐘到下一點');}
+  if(m>=45){
+    if(five){const n=(60-m)/5;
+      add(3,'差','差'+H[n][0]+'個字'+nh.c,'caa1 '+H[n][1]+' go3 zi6 '+nh.j,'');
+      add(3,'仲有','仲有'+H[n][0]+'個字就'+nh.c,'zung6 jau5 '+H[n][1]+' go3 zi6 zau6 '+nh.j,'還有 '+(60-m)+' 分鐘到下一點');
+    }else{const n=60-m,d=n<=12?H[n]:numP(n);
+      add(3,'仲有','仲有'+d[0]+'分鐘就'+nh.c,'zung6 jau5 '+d[1]+' fan1 zung1 zau6 '+nh.j,'還有 '+n+' 分鐘到下一點');
+    }
+  }
   if(m>=50)add(3,'就嚟','就嚟'+nh.c+'喇','zau6 lai4 '+nh.j+' laa3','快要到下一點');
   if(m===0){add(4,'準確','啱啱'+hourP(h).c,'ngaam1 ngaam1 '+hourP(h).j,'');add(4,'準時','準時'+hourP(h).c,'zeon2 si4 '+hourP(h).j,'');}
-  if(m===5||m===10)add(4,'剛過',hourP(h).c+'零啲',hourP(h).j+' ling4 di1','剛剛過咗少少');
-  if(m>=5&&m<=15)add(4,'過咗','過咗'+hourP(h).c,'gwo3 zo2 '+hourP(h).j,'已經過咗');
+  if(m>=1&&m<=10)add(4,'剛過',hourP(h).c+'零啲',hourP(h).j+' ling4 di1','剛剛過咗少少');
+  if(m>=1&&m<=15)add(4,'過咗','過咗'+hourP(h).c,'gwo3 zo2 '+hourP(h).j,'已經過咗');
   if(m>=25&&m<=35)add(1,'大概',hourP(h).c+'半左右',hourP(h).j+' bun3 zo2 jau6','');
   $('wsOut').innerHTML=rows.join('');
 }
@@ -290,13 +306,31 @@ const XCSS=`
 .xnum{flex-shrink:0;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:13px}
 @media (min-width:720px){.xg{grid-template-columns:repeat(3,1fr)}.xgrid{grid-template-columns:repeat(4,1fr)}}
 `;
-SR.querySelector('style').textContent+=XCSS+XCSS2;
+const XCSS3=`
+.clk-big svg{width:min(260px,72vw);height:min(260px,72vw)}
+.digital{font-size:56px}
+.sw-row{display:flex;align-items:center;gap:10px;margin:8px 0 2px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sw{position:relative;width:46px;height:26px;border-radius:13px;border:1.5px solid var(--border);background:var(--surface2);padding:0;cursor:pointer;flex-shrink:0;transition:background .15s,border-color .15s}
+.sw::after{content:'';position:absolute;top:2px;left:2px;width:19px;height:19px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
+.sw[aria-checked=true]{background:var(--accent);border-color:var(--accent)}
+.sw[aria-checked=true]::after{transform:translateX(20px)}
+.sw-lab{font-size:13px;font-weight:700}
+.level-bar{display:flex;gap:8px;margin-bottom:14px;width:100%}
+.lv-btn{flex:1;padding:8px 6px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface);color:var(--text-sub);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;text-align:center}
+.lv-btn.act{background:var(--accent);border-color:var(--accent);color:#fff}
+.lv-btn.act rt[data-j],.lbtn rt[data-j]{--jy-color:#fff}
+.lv-badge{display:block;font-size:10px;font-weight:400;opacity:.85;margin-top:1px}
+.lbtn{display:flex;align-items:center;gap:8px;margin:6px auto 12px;padding:14px 28px;border-radius:40px;border:none;background:var(--accent);color:#fff;font-size:18px;font-weight:700;cursor:pointer;font-family:inherit}
+.qwhy{font-size:12px;color:var(--text-sub);font-weight:400;margin-top:4px}
+`;
+SR.querySelector('style').textContent+=XCSS+XCSS2+XCSS3;
 T.tab='dian';   // 入「時間」頁預設見到新分頁
 
 /* ── 共用 ── */
 function xrow(c,j,t,say){return '<div class="row-x"><div class="mid"><div class="jy">'+j+'</div><div class="cc">'+c+'</div><div class="th">'+t+'</div></div>'+spk(say||c)+'</div>';}
 function xsec(t,th){return '<div class="sec">'+t+'</div>'+(th?'<p class="lead">'+th+'</p>':'');}
 function xaward(n){   // 逐題計入主 App ★（唔寫得分紀錄）
+  if(typeof window.APP_AWARD==='function'){window.APP_AWARD(n);return;}
   try{
     var prev=S.totalScore;S.totalScore+=n;
     var chip=document.getElementById('totalScore');
@@ -305,6 +339,7 @@ function xaward(n){   // 逐題計入主 App ★（唔寫得分紀錄）
   }catch(e){console.warn('[時間] 計分失敗',e);}
 }
 function xlog(score){   // 完成一輪先寫入得分紀錄
+  if(typeof window.APP_LOGHIST==='function'){window.APP_LOGHIST(score,'tq');return;}
   try{S.scoreHistory.push({game:'tq',score:score,time:new Date().toLocaleTimeString('en-HK',{hour:'2-digit',minute:'2-digit'})});if(typeof renderHistory==='function')renderHistory();}catch(e){}
 }
 
@@ -579,7 +614,19 @@ const XQA=[
  qa('我哋九___出發。','ngo5 dei6 gau2 ___ ceot1 faat3.','พวกเราออกเดินทางเก้าโมง',0,'出發嘅時刻＝時間點 → 點'),
  qa('做功課用咗好多___。','zou6 gung1 fo3 jung6 zo2 hou2 do1 ___.','ทำการบ้านใช้เวลาไปมาก',2,'好多＝泛指 → 時間'),
  qa('等咗三___都未到。','dang2 zo2 saam1 ___ dou1 mei6 dou3.','รอมาสามชั่วโมงยังไม่ถึง',1,'等咗幾耐＝時長 → 個鐘'),
- qa('聽日我冇___，唔得閒。','ting1 jat6 ngo5 mou5 ___, m4 dak1 haan4.','พรุ่งนี้ฉันไม่มีเวลา ไม่ว่าง',2,'冇空＝泛指 → 時間')
+ qa('聽日我冇___，唔得閒。','ting1 jat6 ngo5 mou5 ___, m4 dak1 haan4.','พรุ่งนี้ฉันไม่มีเวลา ไม่ว่าง',2,'冇空＝泛指 → 時間'),
+ qa('我哋七___食晚飯。','ngo5 dei6 cat1 ___ sik6 maan5 faan6.','พวกเราเจ็ดโมงกินข้าวเย็น',0,'食晚飯嘅時刻＝時間點 → 點'),
+ qa('下晝四___要食藥。','haa6 zau3 sei3 ___ jiu3 sik6 joek6.','บ่ายสี่โมงต้องกินยา',0,'要食藥嘅時刻＝時間點 → 點'),
+ qa('我睇咗一___書。','ngo5 tai2 zo2 jat1 ___ syu1.','ฉันอ่านหนังสือไปหนึ่งชั่วโมง',1,'睇咗幾耐＝時長 → 個鐘'),
+ qa('今日朝早六___起身。','gam1 jat6 ziu1 zou2 luk6 ___ hei2 san1.','วันนี้ตื่นหกโมงเช้า',0,'起身嘅時刻＝時間點 → 點'),
+ qa('呢個星期我冇___。','ni1 go3 sing1 kei4 ngo5 mou5 ___.','สัปดาห์นี้ฉันไม่มีเวลา',2,'有冇空＝泛指 → 時間'),
+ qa('做運動做咗半___。','zou6 wan6 dung6 zou6 zo2 bun3 ___.','ออกกำลังกายไปครึ่งชั่วโมง',1,'做咗幾耐＝時長 → 半個鐘'),
+ qa('火車九___開。','fo2 ce1 gau2 ___ hoi1.','รถไฟออกเก้าโมง',0,'開車嘅時刻＝時間點 → 點'),
+ qa('你有冇___聽電話？','nei5 jau5 mou5 ___ teng1 din6 waa2?','คุณมีเวลารับโทรศัพท์ไหม?',2,'有冇空＝泛指 → 時間'),
+ qa('由三點到六點，一共三___。','jau4 saam1 dim2 dou3 luk6 dim2, jat1 gung6 saam1 ___.','ตั้งแต่สามโมงถึงหกโมง รวมสามชั่วโมง',1,'兩個點之間嘅距離＝時長 → 個鐘'),
+ qa('我冇___睇電視。','ngo5 mou5 ___ tai2 din6 si6.','ฉันไม่มีเวลาดูทีวี',2,'冇空＝泛指 → 時間'),
+ qa('幾___返工呀？','gei2 ___ faan1 gung1 aa3?','เข้างานกี่โมงนะ?',0,'問鐘面時間 → 幾點'),
+ qa('開會開咗兩___。','hoi1 wui2 hoi1 zo2 loeng5 ___.','ประชุมไปสองชั่วโมง',1,'開咗幾耐＝時長 → 個鐘')
 ];
 const XQB=[
  qb('A：你___起身？　B：七點半。','A: nei5 ___ hei2 san1? B: cat1 dim2 bun3.','A: คุณตื่นกี่โมง? B: เจ็ดโมงครึ่ง',[0,1],'答鐘面時間 → 幾點（幾時都得，但幾點最準確）'),
@@ -589,11 +636,17 @@ const XQB=[
  qb('A：你___食藥？　B：下晝三點。','A: nei5 ___ sik6 joek6? B: haa6 zau3 saam1 dim2.','A: คุณกินยากี่โมง? B: บ่ายสามโมง',[0,1],'答鐘面時間 → 幾點（幾時都得）'),
  qb('A：佢___生日？　B：下個月。','A: keoi5 ___ sang1 jat6? B: haa6 go3 jyut6.','A: วันเกิดเขาเมื่อไหร่? B: เดือนหน้า',[1],'答日子／月份 → 幾時'),
  qb('A：你學咗廣東話___？　B：一年。','A: nei5 hok6 zo2 gwong2 dung1 waa2 ___? B: jat1 nin4.','A: คุณเรียนกวางตุ้งมานานเท่าไร? B: หนึ่งปี',[2],'答時長（一年）→ 幾耐'),
- qb('A：你___返工？　B：星期一。','A: nei5 ___ faan1 gung1? B: sing1 kei4 jat1.','A: คุณไปทำงานเมื่อไหร่? B: วันจันทร์',[1],'答星期 → 幾時')
+ qb('A：你___返工？　B：星期一。','A: nei5 ___ faan1 gung1? B: sing1 kei4 jat1.','A: คุณไปทำงานเมื่อไหร่? B: วันจันทร์',[1],'答星期 → 幾時'),
+ qb('A：你___放工？　B：六點。','A: nei5 ___ fong3 gung1? B: luk6 dim2.','A: คุณเลิกงานกี่โมง? B: หกโมง',[0,1],'答鐘面時間 → 幾點（幾時都得）'),
+ qb('A：呢條路行咗___？　B：十分鐘。','A: ni1 tiu4 lou6 haang4 zo2 ___? B: sap6 fan1 zung1.','A: เดินถนนเส้นนี้ไปนานเท่าไร? B: สิบนาที',[2],'答時長 → 幾耐'),
+ qb('A：佢___返嚟？　B：下個星期。','A: keoi5 ___ faan1 lai4? B: haa6 go3 sing1 kei4.','A: เขากลับมาเมื่อไหร่? B: สัปดาห์หน้า',[1],'答日子／星期 → 幾時'),
+ qb('A：湯煲咗___？　B：一個鐘。','A: tong1 bou1 zo2 ___? B: jat1 go3 zung1.','A: ต้มซุปไปนานเท่าไร? B: หนึ่งชั่วโมง',[2],'答時長 → 幾耐'),
+ qb('A：電影___開始？　B：八點半。','A: din6 jing2 ___ hoi1 ci2? B: baat3 dim2 bun3.','A: หนังเริ่มกี่โมง? B: แปดโมงครึ่ง',[0,1],'答鐘面時間 → 幾點（幾時都得）'),
+ qb('A：你___到？　B：聽日。','A: nei5 ___ dou3? B: ting1 jat6.','A: คุณจะถึงเมื่อไหร่? B: พรุ่งนี้',[1],'答日子 → 幾時')
 ];
 const XQ={list:null,i:0,score:0,fb:null,done:false,tok:0};
 function xqStart(){
-  XQ.list=shuffle(shuffle(XQA).slice(0,6).concat(shuffle(XQB).slice(0,4)));
+  XQ.list=shuffle(shuffle(XQA).slice(0,7).concat(shuffle(XQB).slice(0,5)));
   XQ.i=0;XQ.score=0;XQ.fb=null;XQ.done=false;XQ.tok++;
 }
 function viewDq(){
@@ -622,7 +675,7 @@ function xqPick(i){
     if(tok!==XQ.tok)return;
     XQ.i++;XQ.fb=null;
     if(XQ.i>=XQ.list.length){XQ.done=true;xlog(XQ.score);}
-    if(T.tab==='dq'&&alive())render();
+    if(T.tab==='game'&&T.glv===3&&alive())render();
   },1800);
 }
 
@@ -648,12 +701,64 @@ SR.addEventListener('input',function(e){
 
 
 // ═════════ 小測 ═════════
-const Q={i:0,score:0,cur:null,fb:null,done:false,total:10};
+const Q={i:0,score:0,cur:null,fb:null,done:false,total:12};
 const KIND_OPT={before:['未到','ยังไม่ถึง'],after:['過咗','เลยมาแล้ว'],around:['前後都得','ประมาณ'],exact:['啱啱好','พอดี']};
 function qDigital(h,m){return pad2(h)+':'+pad2(m);}
 function uniq(arr,key){const s={},o=[];arr.forEach(x=>{if(!s[key(x)]){s[key(x)]=1;o.push(x);}});return o;}
+const QTYPES=['A','B','C','D','E','F','G','M','R','L'];
+let qLastT=null;
+const rnd=n=>Math.floor(Math.random()*n);
+function digOpts(ans,extras){
+  const seen={},out=[];
+  const add=x=>{const k=qDigital(x[0],x[1]);if(!seen[k]){seen[k]=1;out.push({d:k});}};
+  add(ans);shuffle(extras).forEach(x=>{if(out.length<4)add(x);});
+  return shuffle(out);
+}
+const GH=[2,3,4,6,7,8,10,11,12,13,15,16,17,18,20,21,22];   // 時段題用：避開時段邊界嘅鐘數
+function mkQnew(type){
+  if(type==='E'){            // 一刻／三刻／半 → 數字
+    const H1=1+rnd(12),k=[[15,'一刻','jat1 hak1'],[45,'三刻','saam1 hak1'],[30,'半','bun3']][rnd(3)];
+    return {type,prompt:H[H1][0]+'點'+k[1],pj:H[H1][1]+' dim2 '+k[2],ask:'係幾點幾分？',
+      opts:digOpts([H1,k[0]],[[H1,15],[H1,30],[H1,45],[nextH(H1),k[0]],[prevH(H1),k[0]],[H1,5]]),right:qDigital(H1,k[0]),
+      why:'一刻＝15 分鐘，三刻＝45 分鐘；半＝30 分鐘。'};
+  }
+  if(type==='F'){            // 時段＋點 → 24 小時制
+    const h24=rnd(24),h=h12of(h24),pre=perPrefix(h24),hp=hourP(h);
+    return {type,prompt:pre.c+hp.c,pj:pre.j+' '+hp.j,ask:'用 24 小時制，係幾點？',
+      opts:digOpts([h24,0],[[(h24+12)%24,0],[(h24+1)%24,0],[(h24+23)%24,0],[(h24+11)%24,0]]),right:qDigital(h24,0),
+      why:'時段詞（朝早／下晝／夜晚…）決定係上午定下午，例如下晝三點 ＝ 15:00。'};
+  }
+  if(type==='G'){            // 鐘數 → 時段
+    const h24=GH[rnd(GH.length)],m=[0,30][rnd(2)],p=perOf(h24);
+    const others=shuffle(PERIODS.filter(x=>x.id!==p.id)).slice(0,3);
+    return {type,prompt:qDigital(h24,m),pj:'',nospk:true,ask:'呢個鐘數屬於邊個時段？',
+      opts:shuffle([p].concat(others)).map(x=>({c:x.em+' '+x.c,j:x.j,v:x.c})),right:p.c,
+      why:'時段界線係大約，每個人習慣可能有啲唔同。'};
+  }
+  if(type==='M'){            // 鐘面 → 數字時間
+    const h=1+rnd(12),m=rnd(12)*5;
+    return {type,h,m,ask:'睇鐘面，揀返數字時間',
+      opts:digOpts([h,m],[[h,(60-m)%60],[prevH(h),m],[nextH(h),m],[h,(m+15)%60],[nextH(h),(60-m)%60]]),right:qDigital(h,m)};
+  }
+  if(type==='R'){            // 今日星期X → 前日／琴日／聽日／後日係星期幾
+    const w=rnd(7),offs=[[-2,'前日','cin4 jat6'],[-1,'琴日','kam4 jat6'],[1,'聽日','ting1 jat6'],[2,'後日','hau6 jat6']],o=offs[rnd(4)];
+    const ai=((w+o[0])%7+7)%7;
+    const ws=[ai].concat(shuffle([0,1,2,3,4,5,6].filter(i=>i!==ai)).slice(0,3));
+    return {type,prompt:'今日星期'+XW[w][0]+'，'+o[1]+'係星期幾？',
+      pj:'gam1 jat6 sing1 kei4 '+XW[w][1]+', '+o[2]+' hai6 sing1 kei4 gei2?',ask:'日子推算',
+      opts:shuffle(ws).map(i=>({c:'星期'+XW[i][0],j:'sing1 kei4 '+XW[i][1]})),right:'星期'+XW[ai][0],
+      why:'前日＝兩日前，琴日＝一日前，聽日＝一日後，後日＝兩日後。'};
+  }
+  // L：聽句 → 數字時間
+  const h24=GH[rnd(GH.length)],h=h12of(h24),m=rnd(12)*5,pre=perPrefix(h24),z=ziP(h,m);
+  return {type:'L',listen:true,say:pre.c+z.c,text:pre.c+z.c,tj:pre.j+' '+z.j,ask:'聽句子，揀返啱嘅時間',
+    opts:digOpts([h,m],[[h,(60-m)%60],[nextH(h),m],[prevH(h),m],[h,(m+5)%60]]),right:qDigital(h,m)};
+}
+function valOf(q,o){return o.v!==undefined?o.v:(q.isKind?o.k:(o.c||o.d));}
 function newQ(){
-  const type=['A','B','C','D'][Math.floor(Math.random()*4)];
+  let type;do{type=QTYPES[rnd(QTYPES.length)];}while(type===qLastT);
+  qLastT=type;
+  if('EFGMRL'.indexOf(type)>=0)return mkQnew(type);
   if(type==='A'){
     const h24=5+Math.floor(Math.random()*19),h=h12of(h24),m=Math.floor(Math.random()*12)*5;
     const pre=perPrefix(h24),ans=ziP(h,m);
@@ -690,13 +795,16 @@ function viewQuiz(){
   if(!Q.cur)Q.cur=newQ();
   const q=Q.cur;let body='';
   const hdr='<div class="g-hdr"><span class="score-pill">★ '+Q.score+'</span><span class="round-pill">'+(Q.i+1)+' / '+Q.total+'</span></div>';
-  if(q.type==='A'){
-    body='<div class="q-card"><div class="q-prompt">而家幾點？揀啱嘅講法</div><span class="q-per">'+q.pre.c+'</span><div style="display:flex;justify-content:center"><div style="width:140px">'+clockSVG(q.h,q.m,'big')+'</div></div></div>';
+  if(q.type==='A'||q.type==='M'){
+    body='<div class="q-card"><div class="q-prompt">'+(q.type==='A'?'而家幾點？揀啱嘅講法':q.ask)+'</div>'+(q.type==='A'?'<span class="q-per">'+q.pre.c+'</span>':'')+'<div style="display:flex;justify-content:center"><div style="width:'+(q.type==='M'?'200':'140')+'px">'+clockSVG(q.h,q.m,'big')+'</div></div></div>';
+  }else if(q.listen){
+    const show=!!Q.fb||!Speech.ok;
+    body='<div class="q-card"><div class="q-prompt">'+q.ask+'</div><button class="lbtn" data-a="speak" data-i="'+sp(q.say)+'">🔊 聽</button>'+(show?'<div class="q-jy">'+q.tj+'</div><div class="q-main" style="font-size:22px">'+q.text+'</div>':'')+'</div>';
   }else{
-    body='<div class="q-card"><div class="q-prompt">'+q.ask+'</div><div class="q-jy">'+q.pj+'</div><div class="q-main">'+q.prompt+'</div><div style="margin-top:6px">'+spk(q.prompt)+'</div></div>';
+    body='<div class="q-card"><div class="q-prompt">'+q.ask+'</div>'+(q.pj?'<div class="q-jy">'+q.pj+'</div>':'')+'<div class="q-main">'+q.prompt+'</div>'+(q.nospk?'':'<div style="margin-top:6px">'+spk(q.prompt)+'</div>')+'</div>';
   }
   const opts='<div class="opts">'+q.opts.map((o,i)=>{
-    const val=q.isKind?o.k:(o.c||o.d);
+    const val=valOf(q,o);
     const cls='opt'+(Q.fb?(val===q.right?' ok':(Q.fb.pick===i?' bad':' dim')):'');
     let inner;
     if(q.isKind)inner='<span class="oc">'+KIND_OPT[o.k][0]+'</span><span class="th">'+KIND_OPT[o.k][1]+'</span>';
@@ -707,19 +815,19 @@ function viewQuiz(){
   let fb='';
   if(Q.fb){
     const rightTxt=q.isKind?KIND_OPT[q.right][0]:q.right;
-    fb='<div class="fb '+(Q.fb.ok?'ok':'err')+'">'+(Q.fb.ok?'✓ 啱喇！':'✗ 正確係：'+rightTxt)+(q.type==='B'||q.type==='C'?'　（'+q.prompt+'）':'')+'</div>';
+    fb='<div class="fb '+(Q.fb.ok?'ok':'err')+'">'+(Q.fb.ok?'✓ 啱喇！':'✗ 正確係：'+rightTxt)+(q.type==='B'||q.type==='C'?'　（'+q.prompt+'）':'')+(q.why?'<div class="qwhy">'+q.why+'</div>':'')+'</div>';
   }
   return hdr+body+opts+fb;
 }
 function qAnswer(i){
   if(Q.fb||Q.done)return;
-  const q=Q.cur,o=q.opts[i],val=q.isKind?o.k:(o.c||o.d),ok=val===q.right;
+  const q=Q.cur,o=q.opts[i],val=valOf(q,o),ok=val===q.right;
   Q.fb={ok,pick:i};if(ok){Q.score+=10;}
   render();
   setTimeout(()=>{
     Q.i++;Q.fb=null;Q.cur=null;
     if(Q.i>=Q.total){Q.done=true;award(Q.score);}
-    if(T.tab==='quiz'&&alive())render();
+    if(T.tab==='game'&&T.glv===2&&alive())render();
   },1300);
 }
 function celebrate(){
@@ -747,6 +855,7 @@ const Speech={voices:[],ok:'speechSynthesis' in window,
 const barEl=document.getElementById('tm-bar'),hostEl=document.getElementById('tm-host'),gameBox=document.getElementById('tm-gamebox');
 function alive(){return !!(hostEl&&hostEl.offsetParent!==null);}
 function award(n){   // 小測得分計入主 App 嘅 ★ 總分
+  if(typeof window.APP_AWARD==='function'&&typeof window.APP_LOGHIST==='function'){window.APP_AWARD(n);window.APP_LOGHIST(n,'tq');return;}
   try{
     var prev=S.totalScore;S.totalScore+=n;
     var chip=document.getElementById('totalScore');
@@ -757,11 +866,16 @@ function award(n){   // 小測得分計入主 App 嘅 ★ 總分
   }catch(e){console.warn('[時間] 計分失敗',e);}
 }
 function stopGameTimer(){try{if(typeof GS!=='undefined'&&GS.tab==='time')clearTimeout(GS.timer);}catch(e){}}
+function glvBarHtml(){
+  const b=(n,s)=>'<button class="lv-btn'+(T.glv===n?' act':'')+'" data-a="glv" data-id="'+n+'">Lv '+n+'<span class="lv-badge">'+s+'</span></button>';
+  return '<div class="level-bar">'+b(1,'數字時鐘')+b(2,'小測')+b(3,'點/鐘小測')+'</div>';
+}
+window.tmGameLv=function(lv){T.glv=lv;T.tab='game';render();};   // app.js 嘅 Lv 掣會叫呢個
 function render(){
   barEl.innerHTML=TABS.map(t=>'<button class="tm-tab'+(T.tab===t[0]?' act':'')+'" data-tm="'+t[0]+'">'+t[1]+'</button>').join('');
-  const isGame=T.tab==='game';
-  hostEl.style.display=isGame?'none':'';gameBox.style.display=isGame?'':'none';
-  if(isGame){initGame('time');return;}      // 原本「遊戲」入面嘅時間遊戲（Lv1–3），已搬入呢頁
+  const lv1=T.tab==='game'&&T.glv===1;
+  hostEl.style.display=lv1?'none':'';gameBox.style.display=lv1?'':'none';
+  if(lv1){initGame('time');return;}      // Lv1 數字時鐘：沿用 app.js 嘅時間遊戲
   stopGameTimer();
   const v=$('view');
   SP.length=0;
@@ -774,12 +888,20 @@ function render(){
   else if(T.tab==='dur')v.innerHTML=viewDur();
   else if(T.tab==='date')v.innerHTML=viewDate();
   else if(T.tab==='nan')v.innerHTML=viewNan();
-  else if(T.tab==='dq')v.innerHTML=viewDq();
-  else {v.innerHTML=viewQuiz();if(Q.done)celebrate();}
+  else {v.innerHTML=glvBarHtml()+(T.glv===3?viewDq():viewQuiz());if(T.glv===2&&Q.done)celebrate();}   // 遊戲 Lv2＝小測、Lv3＝點/鐘小測
+}
+function wsSetFine(on){
+  T.ws.fine=on;
+  const sl=$('sM');
+  if(!on)T.ws.m=Math.min(55,Math.round(T.ws.m/5)*5);   // 閂返細調：跳返去最近嘅 5 分鐘
+  sl.max=on?59:55;sl.step=on?1:5;sl.value=T.ws.m;
+  $('wsFine').setAttribute('aria-checked',on?'true':'false');
+  SP.length=0;wsUpdate();
 }
 function wsBind(){
   $('sH').addEventListener('input',e=>{T.ws.h24=+e.target.value;SP.length=0;wsUpdate();});
   $('sM').addEventListener('input',e=>{T.ws.m=+e.target.value;SP.length=0;wsUpdate();});
+  $('wsFineRow').addEventListener('click',()=>wsSetFine(!T.ws.fine));
 }
 barEl.addEventListener('click',e=>{
   const b=e.target.closest('[data-tm]');if(!b)return;
@@ -795,6 +917,7 @@ SR.addEventListener('click',e=>{
   if(a==='per'){T.per=T.per===el.dataset.id?null:el.dataset.id;render();}
   else if(a==='eg'){T.eg=el.dataset.id;render();}
   else if(a==='sg'){T.sg=el.dataset.id;render();}
+  else if(a==='glv'){T.glv=+el.dataset.id;render();}
   else if(a==='qans'){qAnswer(+el.dataset.i);}
   else if(a==='qrestart'){Q.i=0;Q.score=0;Q.cur=null;Q.fb=null;Q.done=false;render();}
 });

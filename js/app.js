@@ -465,7 +465,7 @@ function showPage(id) {
 // ── HOME ──────────────────────────────────────────────────────
 function jyRuby(zh,jp){var q=(jp||'').trim().split(/\s+/).filter(Boolean),k=0,h='';Array.from(zh).forEach(function(c){if(/[\u3400-\u9fff]/.test(c)&&k<q.length)h+='<ruby class="jr">'+c+'<rt data-j="'+q[k++]+'"></rt></ruby>';else h+=c;});return h;}
 function buildHome() {
-  const modules=[{icon:'🔤',title:'粵拼',jp:'jyut6 ping3',sub:'聲母＋韻母＋聲調 卡牌練習',tab:'jyutping'},{icon:'🃏',title:'音近卡牌',jp:'jam1 gan6 kaat1 paai2',sub:'分清「好似噉」嘅廣東話：圖鑑、聽音辨詞、翻牌配對',tab:'soundalike'},{icon:'📚',title:'詞彙學習卡',jp:'ci4 wui6 hok6 zaap6 kaat1',sub:'翻卡練習基本詞彙',tab:'vocab'},{icon:'📐',title:'句子結構',jp:'geoi3 zi2 git3 kau3',sub:'睇清楚廣東話句式',tab:'sentence'},{icon:'🀄',title:'量詞',jp:'loeng6 ci4',sub:'個・隻・條・張・件・部…＋顏色大細・組合器・句子遊戲・量詞配對',tab:'classifier'},{icon:'🎈',title:'興趣',jp:'hing3 ceoi3',sub:'運動・音樂・藝術手工・煮嘢食・休閒・頻率尺・句式・遊戲',tab:'hobby'},{icon:'🫀',title:'身體',jp:'san1 tai2',sub:'部位・邊度痛・量詞・左右・功能・練習',tab:'body'},{icon:'👨‍👩‍👧‍👦',title:'家庭',jp:'gaa1 ting4',sub:'家譜・結婚生仔・稱呼遊戲・句子',tab:'family'},{icon:'⏰',title:'認識時間',jp:'jan6 sik1 si4 gaan3',sub:'點·鐘·時間分別・一日時段・點鐘・字同搭・近似講法・例句・時長・日期星期・婆婆日程・小測・時間遊戲',tab:'time'},{icon:'🧭',title:'方向',jp:'fong1 hoeng3',sub:'位置・東南西北・入面出面・嚟去・句型・練習・方向遊戲',tab:'dir'},{icon:'↔',title:'相反詞',jp:'soeng1 faan2 ci4',sub:'高矮肥瘦・快慢輕重…・程度詞・練習',tab:'anto'},{icon:'💬',title:'情景對話',jp:'cing4 ging2 deoi3 waa6',sub:'照顧・街市・緊急情況',tab:'dialogue'},{icon:'📖',title:'課堂材料',jp:'fo3 tong4 coi4 liu2',sub:'Chapter・Grammar・Extra',tab:'lessons'},{icon:'📝',title:'測驗',jp:'cak1 jim6',sub:'課堂測驗（一）第1–7課・（二）A／B卷 第8–14課・限時60分鐘',tab:'quiz'},{icon:'🎮',title:'互動遊戲',jp:'wu6 dung6 jau4 hei3',sub:'顏色遊戲（時間、方向、量詞遊戲喺各自分頁入面）',tab:'game'}];
+  const modules=[{icon:'🔤',title:'粵拼',jp:'jyut6 ping3',sub:'聲母＋韻母＋聲調 卡牌練習',tab:'jyutping'},{icon:'🃏',title:'音近卡牌',jp:'jam1 gan6 kaat1 paai2',sub:'分清「好似噉」嘅廣東話：圖鑑、聽音辨詞、翻牌配對',tab:'soundalike'},{icon:'📚',title:'詞彙學習卡',jp:'ci4 wui6 hok6 zaap6 kaat1',sub:'翻卡練習基本詞彙',tab:'vocab'},{icon:'📐',title:'句子結構',jp:'geoi3 zi2 git3 kau3',sub:'睇清楚廣東話句式',tab:'sentence'},{icon:'🀄',title:'量詞',jp:'loeng6 ci4',sub:'個・隻・條・張・件・部…＋顏色大細・組合器・句子遊戲・量詞配對',tab:'classifier'},{icon:'🎈',title:'興趣',jp:'hing3 ceoi3',sub:'運動・音樂・藝術手工・煮嘢食・休閒・頻率尺・句式・遊戲',tab:'hobby'},{icon:'🫀',title:'身體',jp:'san1 tai2',sub:'部位・邊度痛・量詞・左右・功能・練習',tab:'body'},{icon:'👨‍👩‍👧‍👦',title:'家庭',jp:'gaa1 ting4',sub:'家譜・結婚生仔・稱呼遊戲・句子',tab:'family'},{icon:'⏰',title:'認識時間',jp:'jan6 sik1 si4 gaan3',sub:'點·鐘·時間分別・一日時段・點鐘・字同搭・近似講法・例句・時長・日期星期・婆婆日程・時間遊戲（Lv1 數字時鐘・Lv2 小測・Lv3 點/鐘小測）',tab:'time'},{icon:'🧭',title:'方向',jp:'fong1 hoeng3',sub:'位置・東南西北・入面出面・嚟去・句型・練習・方向遊戲',tab:'dir'},{icon:'↔',title:'相反詞',jp:'soeng1 faan2 ci4',sub:'高矮肥瘦・快慢輕重…・程度詞・練習',tab:'anto'},{icon:'💬',title:'情景對話',jp:'cing4 ging2 deoi3 waa6',sub:'照顧・街市・緊急情況',tab:'dialogue'},{icon:'📖',title:'課堂材料',jp:'fo3 tong4 coi4 liu2',sub:'Chapter・Grammar・Extra',tab:'lessons'},{icon:'📝',title:'測驗',jp:'cak1 jim6',sub:'課堂測驗（一）第1–7課・（二）A／B卷 第8–14課・限時60分鐘',tab:'quiz'},{icon:'🎮',title:'互動遊戲',jp:'wu6 dung6 jau4 hei3',sub:'顏色遊戲（時間、方向、量詞遊戲喺各自分頁入面）',tab:'game'}];
   $('navCards').innerHTML = modules.map(m=>'<div class="nav-card" onclick="showTab(\''+m.tab+'\')"><div class="nav-row"><span class="nav-icon">'+m.icon+'</span><span class="nav-title">'+jyRuby(m.title,m.jp)+'</span></div><div class="nav-sub">'+m.sub+'</div></div>').join('');
 }
 
@@ -1141,21 +1141,20 @@ function clockSVG(h,m){
 }
 function renderTimeGame(a){
   var hdr='<div class="g-hdr"><span class="score-pill">★ '+GS.score+'</span><span class="round-pill">'+(GS.round+1)+' / '+GAME_TOTAL+'</span></div>'+timeLvBar();
-  if(TIME_LV===1)return renderTimeLv1(a,hdr);
-  if(TIME_LV===3)return renderTimeLv3(a,hdr);
-  return renderTimeLv2(a,hdr);
+  return renderTimeLv1(a,hdr);      // Lv2（小測）、Lv3（點/鐘小測）已搬去 time.js，喺「時間」頁入面
 }
 var TIME_LV=1;
 window.switchTimeLv=function(lv){
-  TIME_LV=lv;
+  if(lv!==1&&window.tmGameLv){window.tmGameLv(lv);return;}   // Lv2＝小測、Lv3＝點/鐘小測（time.js）
+  TIME_LV=1;
   GS.current=null;GS.options=null;
   renderGame();
 };
 function timeLvBar(){
   return '<div class="level-bar">'
     +'<button class="lv-btn'+(TIME_LV===1?' act':'')+'" onclick="switchTimeLv(1)">Lv 1<span class="lv-badge">數字時鐘</span></button>'
-    +'<button class="lv-btn'+(TIME_LV===2?' act':'')+'" onclick="switchTimeLv(2)">Lv 2<span class="lv-badge">圓形時鐘面</span></button>'
-    +'<button class="lv-btn'+(TIME_LV===3?' act':'')+'" onclick="switchTimeLv(3)">Lv 3<span class="lv-badge">揀時鐘</span></button>'
+    +'<button class="lv-btn'+(TIME_LV===2?' act':'')+'" onclick="switchTimeLv(2)">Lv 2<span class="lv-badge">小測</span></button>'
+    +'<button class="lv-btn'+(TIME_LV===3?' act':'')+'" onclick="switchTimeLv(3)">Lv 3<span class="lv-badge">點/鐘小測</span></button>'
     +'</div>';
 }
 function ensureTimeQ(){
@@ -1181,28 +1180,6 @@ function renderTimeLv1(a,hdr){
     +'<div style="display:flex;justify-content:center;margin:14px 0"><div class="time-q-card" style="padding:20px"><div class="clock-digits">'+pad2(GS.current.hour)+':'+pad2(GS.current.min)+'</div></div></div>'
     +timeTextOptsHtml()
     +(GS.feedback?renderFb(GS.feedback==='correct','✓ 啱喇！','✗ 係「'+GS.current.char+'」('+GS.current.jyut+')'):'');
-}
-// LV2: analog clock face → pick correct Cantonese reading
-function renderTimeLv2(a,hdr){
-  ensureTimeQ();
-  a.innerHTML=hdr+'<p class="g-instr">而家幾點呀？揀啱嘅講法！</p>'
-    +'<div style="display:flex;justify-content:center;margin:14px 0">'+clockSVG(GS.current.hour,GS.current.min)+'</div>'
-    +timeTextOptsHtml()
-    +(GS.feedback?renderFb(GS.feedback==='correct','✓ 啱喇！','✗ 係「'+GS.current.char+'」('+GS.current.jyut+')'):'');
-}
-// LV3: Cantonese reading shown → pick the matching analog clock (reversed direction)
-function renderTimeLv3(a,hdr){
-  ensureTimeQ();
-  var optsHtml='<div class="mini-clocks-grid">'+GS.options.map(function(o,i){
-    var isCorrect=o.char===GS.current.char;
-    var cls='mini-clock-btn'+(GS.feedback&&isCorrect?' ok':GS.feedback&&!isCorrect?' dim':'');
-    var click=!GS.feedback?'onclick="timeAnswer('+i+')"':'';
-    return '<button class="'+cls+'" '+click+'>'+clockSVGsmall(o.hour,o.min)+'</button>';
-  }).join('')+'</div>';
-  a.innerHTML=hdr+'<p class="g-instr">邊個鐘先啱？揀出正確嘅時鐘！</p>'
-    +'<div class="time-q-card" style="margin-bottom:14px"><div class="time-q-canto">'+GS.current.char+'</div><div class="time-q-jyut">'+GS.current.jyut+'</div></div>'
-    +optsHtml
-    +(GS.feedback?renderFb(GS.feedback==='correct','✓ 啱喇！','✗ 揀錯咗時鐘'):'');
 }
 function clockSVGsmall(h,m){
   var hourAngle=((h%12)+m/60)*30, minAngle=m*6;
