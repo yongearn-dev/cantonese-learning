@@ -968,6 +968,23 @@ window.lv3Answer=function(i){
 
 // ───────── 🎲 詞彙大雜燴：跨課詞彙遊戲（聽音揀字／睇字揀泰文／配對） ─────────
 function vgEsc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+// 用 Sheet 嘅粵拼欄逐字砌 ruby（粵拼喺字上面置中）。音節數同漢字數唔夾 → 唔亂配，交返引擎用字典補，並記低喺 window.__vgMiss
+window.__vgMiss=window.__vgMiss||[];
+function vgRuby(ch,jp){
+  ch=String(ch==null?'':ch);
+  var HAN=/[㐀-鿿豈-﫿]/;
+  var q=String(jp||'').toLowerCase().split(/[\s,，、\/]+/).filter(function(x){return /^[a-z]+[1-6]$/.test(x);});
+  var n=Array.from(ch).filter(function(c){return HAN.test(c);}).length;
+  if(!n)return vgEsc(ch);
+  if(q.length!==n){
+    if(window.__vgMiss.indexOf(ch)<0){window.__vgMiss.push(ch);try{console.warn('[vg] 粵拼對唔上：',ch,'|',jp);}catch(e){}}
+    return vgEsc(ch);
+  }
+  var k=0;
+  return Array.from(ch).map(function(c){
+    return HAN.test(c)?'<ruby class="jr">'+vgEsc(c)+'<rt data-j="'+q[k++]+'"></rt></ruby>':vgEsc(c);
+  }).join('');
+}
 function vgInScope(w){
   var sc=S.vgScope||'all';
   if(sc==='all')return true;
@@ -1008,6 +1025,9 @@ window.vgSay=function(){try{Speech.speak(GS.current.w.char);}catch(e){}};
 function renderVocabGame(){
   var hdr='<div class="g-hdr"><span class="score-pill">★ '+GS.score+'</span><span class="round-pill">'+(GS.vmode==='match'?GS.round:GS.round+1)+' / '+GAME_TOTAL+'</span></div>';
   var top=hdr+vgScopeSelect()+vgModeBar();
+  return '<div class="vgz">'+renderVocabGameBody(top)+'</div>';
+}
+function renderVocabGameBody(top){
   var need=GS.vmode==='match'?5:4;
   if(GS.pool.length<need){
     return top+'<div class="vg-empty">呢個範圍嘅詞彙唔夠（最少要 '+need+' 個），揀多啲課啦！</div>';
@@ -1026,13 +1046,13 @@ function renderVgQuiz(){
   var btns='<div class="opts-grid">'+cur.opts.map(function(o,i){
     var isC=o===cur.w;
     var cls='opt-btn'+(GS.feedback&&isC?' ok':GS.feedback&&!isC?' dim':'');
-    var inner=listen?'<span class="opt-c" style="font-size:26px">'+vgEsc(o.char)+'</span>':'<span class="vg-th">'+vgEsc(o.thai)+'</span>';
+    var inner=listen?'<span class="opt-c vg-optc">'+vgRuby(o.char,o.jyutping)+'</span>':'<span class="vg-th">'+vgEsc(o.thai)+'</span>';
     return '<button class="'+cls+'" '+(GS.feedback?'':'onclick="vgAnswer('+i+')"')+'>'+inner+'</button>';
   }).join('')+'</div>';
   var head=listen
     ?'<p class="g-instr">聽聲音，揀返個啱嘅字！</p><button class="lv3-spk" onclick="vgSay()">🔊 播放</button>'
-    :'<p class="g-instr">睇個字，揀返泰文意思！</p><div class="vg-big">'+vgEsc(cur.w.char)+'</div><button class="vg-spk" onclick="vgSay()">🔊</button>';
-  var fb=GS.feedback?renderFb(GS.feedback==='correct','✓ ถูกต้อง! '+cur.w.char+' · '+cur.w.thai,'✗ '+cur.w.jyutping+' · '+cur.w.char+' · '+cur.w.thai):'';
+    :'<p class="g-instr">睇個字，揀返泰文意思！</p><div class="vg-big">'+vgRuby(cur.w.char,cur.w.jyutping)+'</div><button class="vg-spk" onclick="vgSay()">🔊</button>';
+  var fb=GS.feedback?renderFb(GS.feedback==='correct','✓ ถูกต้อง! '+vgRuby(cur.w.char,cur.w.jyutping)+' · '+vgEsc(cur.w.thai),'✗ '+vgRuby(cur.w.char,cur.w.jyutping)+' · '+vgEsc(cur.w.thai)):'';
   return head+btns+fb;
 }
 window.vgAnswer=function(i){
@@ -1049,7 +1069,7 @@ function renderVgMatch(){
   var vm=GS.vm;
   var left=vm.ws.map(function(w,i){
     var cls='vg-card'+(vm.done[i]?' done':'')+(vm.selL===i?' sel':'')+(vm.bad&&vm.bad.l===i?' bad':'');
-    return '<button class="'+cls+'" '+(vm.done[i]?'':'onclick="vgPickL('+i+')"')+'>'+vgEsc(w.char)+'</button>';
+    return '<button class="'+cls+'" '+(vm.done[i]?'':'onclick="vgPickL('+i+')"')+'>'+vgRuby(w.char,w.jyutping)+'</button>';
   }).join('');
   var right=vm.ord.map(function(i){
     var cls='vg-card th'+(vm.done[i]?' done':'')+(vm.bad&&vm.bad.r===i?' bad':'');

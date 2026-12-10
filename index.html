@@ -299,6 +299,14 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans TC','Noto San
 .vg-card.done{border-color:var(--green);background:var(--green-bg);opacity:.55;cursor:default}
 .vg-card.bad{border-color:var(--red);background:var(--red-bg)}
 .vg-empty{padding:24px 12px;text-align:center;color:var(--text-sub);font-size:14px}
+/* 詞彙大雜燴：粵拼大過漢字（rt 用 em＝跟隨漢字字體大小 ×1.1） */
+.vgz rt[data-j]{font-size:1.1em;line-height:1.2;font-weight:700;padding:0 2px}
+.vgz ruby.jr{ruby-align:center;ruby-position:over}
+.vgz .vg-big{font-size:26px;line-height:2.1;word-break:normal;overflow-wrap:anywhere}
+.vgz .vg-optc{font-size:19px;line-height:2}
+.vgz .vg-card{font-size:17px;line-height:2}
+.vgz .vg-card.th{font-size:15px;line-height:1.4}
+.vgz .fb{line-height:2}
 .submit-btn{background:var(--accent);color:#fff;border:none;border-radius:var(--radius);padding:11px;font-weight:700;cursor:pointer;font-family:inherit;font-size:14px;width:100%;transition:all .15s}
 .submit-btn:hover{opacity:.9}
 .submit-btn:disabled{opacity:.5;cursor:not-allowed}
@@ -877,7 +885,7 @@ html.hide-th .thx{display:none!important}
 </div><!-- /app -->
 
 <script src="js/speech.js?v=20261205"></script>
-<script src="js/app.js?v=20261207"></script>
+<script src="js/app.js?v=20261210"></script>
 <script src="js/jyutping-practice.js?v=20261205"></script>
 <script src="js/vocab-read-aloud.js?v=20261205"></script>
 <script src="js/soundalike.js?v=20261205"></script>
